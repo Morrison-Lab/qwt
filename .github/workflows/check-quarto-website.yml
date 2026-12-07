@@ -2,7 +2,7 @@
 #
 # It replaces eight separate callers (junk files, secrets, non-standard
 # characters, new line breaks, AI tells, workflow lint, bibliography DOIs) and
-# adds the suite's other checks (typos, YAML, Markdown and QMD lint, orphaned
+# adds the suite's other checks (typos, YAML and Markdown lint, orphaned
 # images, typed output, informal definitions), so a site made from this
 # template gets every check gha adds to the suite through the @v3 tag.
 #
@@ -32,3 +32,9 @@ jobs:
       new-line-breaks-globs: '*.md *.qmd'
       check-links: false
       check-quarto-links: false
+      # Vendored extensions are linted upstream, not here.
+      yaml-paths-ignore: '_extensions/**'
+      # lint-qmd's defaults (80-column lines, one H1 per file) contradict
+      # semantic line breaks and Quarto page structure, and the suite has
+      # no per-check fail input to make it warn-only; off until gha has one.
+      lint-qmd: false
