@@ -34,6 +34,9 @@ jobs:
       check-quarto-links: false
       # Vendored extensions are linted upstream, not here.
       yaml-paths-ignore: '_extensions/**'
+      # README.md is generated from README.Rmd by Pandoc, whose list style
+      # markdownlint rejects; README.Rmd is the file people edit.
+      markdown-paths-ignore: 'README.md'
       # lint-qmd's defaults (80-column lines, one H1 per file) contradict
       # semantic line breaks and Quarto page structure, and the suite has
       # no per-check fail input to make it warn-only; off until gha has one.

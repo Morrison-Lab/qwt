@@ -225,7 +225,7 @@ page structure.
 Link checking stays in `check-links.yml` and `check-quarto-links.yml`,
 which carry options the suite does not have.
 See the
-[gha README](https://github.com/Morrison-Lab/gha#readme)
+[gha documentation](https://github.com/Morrison-Lab/gha#readme)
 for the inputs that turn each check off or tune it.
 
 **Triggers:** Push to main, pull requests, weekly schedule, manual dispatch
