@@ -212,17 +212,20 @@ Configures the GitHub Copilot coding agent's environment for:
 
 **Triggers:** Workflow dispatch, changes to the setup file
 
-### 📚 Check Bibliography DOIs Workflow (`check-bibliography-dois.yml`)
+### ✅ Check Quarto Website Workflow (`check-quarto-website.yml`)
 
-Validates that all books and articles in bibliography files meet DOI requirements:
+Runs gha's standard check suite for Quarto websites in one job:
+junk files, committed secrets, non-standard characters, semantic line
+breaks, typos, AI tells, YAML, workflow (actionlint and zizmor), Markdown
+and QMD linting, orphaned images, typed code output, informal definitions,
+and bibliography DOIs.
+Link checking stays in `check-links.yml` and `check-quarto-links.yml`,
+which carry options the suite does not have.
+See the
+[gha README](https://github.com/Morrison-Lab/gha#readme)
+for the inputs that turn each check off or tune it.
 
-- Every book and article must have a DOI field
-- Every DOI must resolve to a valid URL
-- Reference information is checked against DOI metadata for consistency
-
-**Triggers:** Push to main, pull requests, manual dispatch
-
-**Note:** This helps maintain high-quality bibliographic references and ensures all citations are properly traceable.
+**Triggers:** Push to main, pull requests, weekly schedule, manual dispatch
 
 ### 🪪 Check Template Identity Workflow (`check-template-identity.yml`)
 
@@ -265,7 +268,7 @@ In `Morrison-Lab/qwt` itself it passes with a notice.
         ├── lint-project.yaml    # R code linting
         ├── copilot-setup-steps.yml  # GitHub Copilot setup
         ├── check-links.yml  # URL reachability checker workflow
-        └── check-bibliography-dois.yml  # Bibliography DOI validation
+        └── check-quarto-website.yml  # Standard check suite
 ```
 
 ## Automated Workflows
