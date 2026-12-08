@@ -239,15 +239,18 @@ Configures the GitHub Copilot coding agent's environment for:
 ### ✅ Check Quarto Website Workflow (`check-quarto-website.yml`)
 
 Runs the gha standard check suite for Quarto websites in one job:
-junk files, committed secrets, non-standard characters, semantic line
-breaks, typos, AI tells, YAML, workflow (actionlint and zizmor) and
-Markdown linting, orphaned images, typed code output, informal
-definitions, and bibliography DOIs.
+junk files, committed secrets, non-standard characters, typos,
+YAML, workflow (actionlint and zizmor) and Markdown linting,
+orphaned images, typed code output, informal definitions, and
+bibliography DOIs.
+Four checks keep their own workflows, because the suite cannot pass
+the options they use: `check-links.yml`, `check-quarto-links.yml`,
+`check-new-line-breaks.yml` and `check-ai-tells.yml`.
 Its `.qmd` lint is off, because that lint's defaults (80-column lines, one
 top-level heading per file) contradict semantic line breaks and Quarto
 page structure.
-Link checking stays in `check-links.yml` and `check-quarto-links.yml`,
-which carry options the suite does not have.
+The secrets and non-standard-character scans now run on every pull
+request, not only on pushes to main or on pull requests into main.
 See the
 [gha documentation](https://github.com/Morrison-Lab/gha#readme)
 for the inputs that turn each check off or tune it.

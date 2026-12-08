@@ -1,14 +1,18 @@
 # Runs gha's standard check suite for Quarto website repositories in one job.
 #
-# It replaces eight separate callers (junk files, secrets, non-standard
-# characters, new line breaks, AI tells, workflow lint, bibliography DOIs) and
-# adds the suite's other checks (typos, YAML and Markdown lint, orphaned
-# images, typed output, informal definitions), so a site made from this
-# template gets every check gha adds to the suite through the @v3 tag.
+# It replaces five single-check callers (junk files, secrets, non-standard
+# characters, workflow lint, bibliography DOIs) and adds the suite's other
+# checks (typos, YAML and Markdown lint, orphaned images, typed output,
+# informal definitions), so a site made from this template gets every check
+# gha adds to the suite through the @v3 tag.
 #
-# Link checking stays in check-links.yml (weekly schedule, issue on failure)
-# and check-quarto-links.yml (fragment checks and paths-ignore), because the
-# suite has neither option.
+# Four checks stay in their own callers, and are off in the suite, because
+# the suite does not pass through the options they use
+# (https://github.com/Morrison-Lab/gha/issues/2343):
+# - check-links.yml: weekly schedule and an issue on failure.
+# - check-quarto-links.yml: fragment checks and paths-ignore.
+# - check-new-line-breaks.yml: paths-ignore for _extensions/ and latex-macros/.
+# - check-ai-tells.yml: diff scoping, paths-ignore, and warn-only.
 #
 # See https://github.com/Morrison-Lab/gha#readme for every input.
 name: Check Quarto website
@@ -29,9 +33,10 @@ jobs:
     uses: Morrison-Lab/gha/.github/workflows/check-quarto-website.yml@v3
     with:
       junk-patterns: '.DS_Store, ._*, .Rproj.user, .Rhistory, .RData, .httr-oauth, .quarto, Thumbs.db, desktop.ini, *-tmp.yml'
-      new-line-breaks-globs: '*.md *.qmd'
       check-links: false
       check-quarto-links: false
+      check-new-line-breaks: false
+      check-ai-tells: false
       # Vendored extensions are linted upstream, not here.
       yaml-paths-ignore: '_extensions/**'
       # README.md is generated from README.Rmd by Pandoc, whose list style
