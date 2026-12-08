@@ -244,7 +244,7 @@ In `Morrison-Lab/qwt` itself it passes with a notice.
 
 When any workflow on a commit finishes, re-checks the latest run of every
 workflow on that commit and posts one `annotation-gate` check run, which
-fails on error or warning annotations even when the job that wrote them
+fails on error, warning or notice annotations even when the job that wrote them
 passed.
 
 **Triggers:** Completion of any workflow run, manual dispatch
