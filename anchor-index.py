@@ -64,7 +64,7 @@ FLOAT_KINDS = {"fig", "tbl", "lst"}
 XREF_KINDS = THEOREM_KINDS | FLOAT_KINDS | {"sec", "eq"}
 KIND = re.compile(r"^([a-z]+)-")
 # "Definition 1 (Function, map)", "Theorem 2.3", "Figure 1: caption".
-THEOREM_TITLE = re.compile(r"^\S+\s+([\d.]+)(?:\s*\((.*)\))?$", re.S)
+THEOREM_TITLE = re.compile(r"^\S+\s+(\d+(?:\.\d+)*)(?:\s*\((.*)\))?\.?$", re.S)
 FLOAT_CAPTION = re.compile(r"^\S+\s+([\d.]+):\s*(.*)$", re.S)
 EQ_TAG = re.compile(r"\\tag\{([^}]*)\}")
 HEADINGS = {"h1", "h2", "h3", "h4", "h5", "h6"}
@@ -138,7 +138,8 @@ class Ids(HTMLParser):
             self._pending["theorem"] = name
         elif kind in FLOAT_KINDS:
             self._pending["float"] = name
-        elif tag == "span" and "theorem-title" in classes:
+        # Remarks and solutions title themselves with a proof-title span.
+        elif tag == "span" and ("theorem-title" in classes or "proof-title" in classes):
             self._start("theorem", tag)
         elif tag in ("figcaption", "caption"):
             self._start("float", tag)

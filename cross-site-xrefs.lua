@@ -23,13 +23,13 @@
 -- Each index is cached in `.quarto/cross-site-xrefs/`, so a render fetches a
 -- site once, not once per page.
 --
--- - Only a key shaped `site:kind-id` is looked up, so a bibliography key such as
---   `smith:2020` still cites. A prefix whose URL serves no index is left alone,
+-- - Only a key shaped `site:kind-id` that the bibliography does not hold is
+--   looked up, so a bibliography key such as `smith:2020` still cites. A prefix whose URL serves no index is left alone,
 --   with a warning.
 -- - With no network, a cached index of any age is used; with none cached, the
 --   reference is left alone and a warning names the site.
 -- - An id the site's index lacks is left as an unresolved reference
---   ("?mcs:def-x"), with a warning.
+--   (citeproc prints "mcs:def-x?"), with a warning.
 
 local NBSP = utf8.char(160)
 
@@ -48,6 +48,7 @@ local max_age = MAX_AGE
 local cache_dir = nil
 local sites = {} -- prefix -> decoded index, or false when the prefix is no site
 local warned = {}
+local bibkeys = {} -- the document's bibliography keys
 
 local function warn(message)
   if warned[message] then return end
@@ -192,7 +193,9 @@ local function cite(el)
   local any = false
   local targets = {}
   for i, c in ipairs(el.citations) do
-    local site, id = split(c.id)
+    -- A key the bibliography holds is a citation, whatever its shape.
+    local site, id = nil, nil
+    if not bibkeys[c.id] then site, id = split(c.id) end
     if site then
       local index, x = resolve(site, id)
       if x then
@@ -202,21 +205,38 @@ local function cite(el)
     end
   end
   if not any then return nil end
+  -- Each resolved reference becomes a link that keeps its locator ("p. 4");
+  -- each run of other citations stays one citation group.
   local out = pandoc.Inlines {}
+  local run = {}
+  local function flush()
+    if #run == 0 then return end
+    local text = {}
+    for _, c in ipairs(run) do table.insert(text, "@" .. c.id) end
+    out:insert(pandoc.Cite({ pandoc.Str(table.concat(text, "; ")) }, run))
+    run = {}
+  end
   for i, c in ipairs(el.citations) do
-    if i > 1 then
-      out:insert(pandoc.Str(";"))
-      out:insert(pandoc.Space())
-    end
     local t = targets[i]
     if t then
+      flush()
+      if #out > 0 then
+        out:insert(pandoc.Str(";"))
+        out:insert(pandoc.Space())
+      end
+      local text = label(t.index, t.x, t.id, c, t.site)
+      if #c.suffix > 0 then text:extend(c.suffix) end
       local href = site_url(t.site) .. t.x.page .. "#" .. t.id
-      out:insert(pandoc.Link(label(t.index, t.x, t.id, c, t.site), href, "",
-        pandoc.Attr("", { "cross-site-xref" })))
+      out:insert(pandoc.Link(text, href, "", pandoc.Attr("", { "cross-site-xref" })))
     else
-      out:insert(pandoc.Cite({ pandoc.Str("@" .. c.id) }, { c }))
+      if #run == 0 and #out > 0 then
+        out:insert(pandoc.Str(";"))
+        out:insert(pandoc.Space())
+      end
+      table.insert(run, c)
     end
   end
+  flush()
   return out
 end
 
@@ -246,6 +266,10 @@ function Pandoc(doc)
   local root = quarto.project.directory
   if root then
     cache_dir = pandoc.path.join({ root, ".quarto", "cross-site-xrefs" })
+  end
+  local ok, refs = pcall(pandoc.utils.references, doc)
+  if ok then
+    for _, ref in ipairs(refs) do bibkeys[ref.id] = true end
   end
   return doc:walk({ Cite = cite, Link = link })
 end

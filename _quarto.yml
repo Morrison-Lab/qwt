@@ -17,7 +17,7 @@ execute:
   freeze: auto
 
 filters:
-  # First, so it sees @site:label references before citeproc reads them as citations.
+  # First, so the filters after it see @site:label references as the links they become.
   - cross-site-xrefs.lua
   - div-anchors
   - slidebreak
