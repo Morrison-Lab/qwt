@@ -37,10 +37,13 @@ jobs:
     with:
       # Non-renv repo: install the packages the pages' chunks load.
       use-renv: false
+      # downlit and xml2 are for `code-link: true`; without them every page warns.
       r-packages: |
         any::knitr
         any::rmarkdown
         any::tibble
+        any::downlit
+        any::xml2
       # This repo has a DESCRIPTION for lintr and tooling, but pages do not
       # call its functions, and the old workflow never installed it.
       install-package: false
