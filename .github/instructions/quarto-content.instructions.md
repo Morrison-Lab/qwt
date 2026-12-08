@@ -20,6 +20,10 @@ description: "Use when editing Quarto pages, chapters, slides, handouts, or narr
   `Rscript -e 'lintr::lint("path/to/file.qmd")'` before finishing.
 - Do not hard-code computed values in narrative text. Compute them in a chunk
   and reference them with inline R.
+- To reference a label on another of the lab's notes sites, write the site's
+  name, a colon and the label: `@mcs:def-function`, or
+  `[function](@mcs:def-function)` to link your own text.
+  `cross-site-xrefs.lua` turns it into a link to the page that holds the label.
 - Treat files under `_extensions/` as vendored third-party code: read them for
   context if needed, but do not reformat or edit them as part of a content
   change.

@@ -1,0 +1,3 @@
+[default.extend-words]
+# Quarto theorem crossref prefix (#thm-, @thm-), as in Morrison-Lab/lds's _typos.toml.
+thm = "thm"

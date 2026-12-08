@@ -30,7 +30,10 @@ Authoritative style guides:
   (the same file as in `Morrison-Lab/lds`).
   It also sends a link to an id that moved to another page on to that page, by looking the id up in `anchor-index.json`
 - `anchor-index.py` --- `post-render` step that writes `_site/anchor-index.json`, which page holds each id, for `anchor-landing.html`;
-  a site that vendors `anchor-landing.html` needs this step too, or its moved ids are not followed
+  a site that vendors `anchor-landing.html` needs this step too, or its moved ids are not followed.
+  The index also records each cross-referenceable id's number and title, each page's title and the site's title, for `cross-site-xrefs.lua`
+- `cross-site-xrefs.lua` --- filter that turns `@mcs:def-function`, a label on another lab notes site, into a link to the page of that site that holds it, labeled "Definition 1 in Functions (Math for Computer Science)";
+  it fetches that site's `anchor-index.json` at render time and caches it in `.quarto/cross-site-xrefs/`
 - `styles.css` --- website styling; `styles-reveal.scss`, `qwt-reveal-toggle.html` (the same four-theme dropdown for slides), and the `revealjs-*.lua` filters drive the reveal.js slide output
 - `assets/`, `images/` --- static image and asset files (site pages, docs, CI/PR screenshots)
 - `.github/workflows/` --- CI workflow definitions

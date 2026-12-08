@@ -157,4 +157,12 @@ $$c = 1$$
 Therefore, $c = 1$ is the value guaranteed by the Mean Value Theorem.
 :::
 
+# Cross-site references
+
+To reference a label on another of the lab's notes sites, write the site's name, a colon, and the label.
+`@psw:def-active-voice` becomes a link to that definition on *Principles of Scientific Writing*:
+@psw:def-active-voice.
+`[active voice](@psw:def-active-voice)` links your own text instead:
+[active voice](@psw:def-active-voice).
+
 # References {.unnumbered}

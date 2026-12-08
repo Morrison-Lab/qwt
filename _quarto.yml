@@ -17,6 +17,8 @@ execute:
   freeze: auto
 
 filters:
+  # First, so the filters after it see @site:label references as the links they become.
+  - cross-site-xrefs.lua
   - div-anchors
   - slidebreak
   - equation-anchors
