@@ -4,7 +4,7 @@ Code
 
 Published
 
-Last modified: 2026-12-07 22:29:30 (PST)
+Last modified: 2026-12-07 23:21:08 (PST)
 
 This chapter demonstrates all the theorem-like environments available through the `callouty-theorem` and `custom-callout` extensions.
 
@@ -127,6 +127,10 @@ Here’s an example that combines multiple theorem types:
 > Since $f'(c) = 2c$, we need: $$2c = 2$$ $$c = 1$$
 >
 > Therefore, $c = 1$ is the value guaranteed by the Mean Value Theorem.
+
+# 13 Cross-site references
+
+To reference a label on another of the lab’s notes sites, write the site’s name, a colon, and the label. `@psw:def-active-voice` becomes a link to that definition on *Principles of Scientific Writing*: [Definition (psw)](https://morrison-lab.github.io/psw/chapters/defining-terms.html#def-active-voice). `[active voice](@psw:def-active-voice)` links your own text instead: [active voice](https://morrison-lab.github.io/psw/chapters/defining-terms.html#def-active-voice).
 
 # References
 
