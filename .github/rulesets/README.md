@@ -41,8 +41,7 @@ Applies to the default branch:
 - **Extra approval for unattributed changes** --- the zero-approval default
   below does not cover a commit GitHub cannot attribute to an account.
 - **No force-pushes, no branch deletion.**
-- **Copilot code review** runs when a PR is opened or marked ready for review,
-  but not on later pushes or on draft PRs.
+- **Copilot code review** runs on every push and on draft PRs.
 - **No mandatory approval by default** --- PRs require no approvals to merge
   (`required_approving_review_count: 0`); raise this under Settings → Rules →
   Rulesets if you want a review gate.
