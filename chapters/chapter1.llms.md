@@ -14,7 +14,7 @@ Code
 
 Published
 
-Last modified: 2026-12-07 23:58:06 (PST)
+Last modified: 2026-12-08 02:39:53 (PST)
 
 This is the first chapter of your website. Replace this content with your own.
 
@@ -45,7 +45,7 @@ hello_world()
 
 Or R code:
 
-``` r
+``` downlit
 # Example R code
 library(ggplot2)
 
@@ -68,7 +68,7 @@ I’m adding some new content here:
 
 Show R code
 
-``` r
+``` downlit
 1 + 1
 #> [1] 2
 ```
