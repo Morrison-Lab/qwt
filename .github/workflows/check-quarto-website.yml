@@ -45,6 +45,11 @@ jobs:
       # README.md is generated from README.Rmd by Pandoc, whose list style
       # markdownlint rejects; README.Rmd is the file people edit.
       markdown-paths-ignore: 'README.md'
+      # Diff-scope the list-item splice check to the PR's changes; without
+      # a base ref it skips itself with a warning the annotation gate fails on.
+      markdown-base-ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+      # PR screenshots are linked from PR bodies by URL, not from source files.
+      orphaned-images-paths-ignore: 'assets/pr-screenshots/**'
       # lint-qmd's defaults (80-column lines, one H1 per file) contradict
       # semantic line breaks and Quarto page structure, and the suite has
       # no per-check fail input to make it warn-only; off until gha has one.
