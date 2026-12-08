@@ -37,7 +37,7 @@ jobs:
   # The job MUST be called `copilot-setup-steps` or it will not be picked up by Copilot.
   copilot-setup-steps:
     runs-on: ubuntu-latest
-    
+
     # Set the permissions to the lowest permissions possible needed for your steps.
     # Copilot will be given its own token for its operations.
     permissions:
@@ -108,7 +108,7 @@ jobs:
             maxima \
             python3-pip
 
-      
+
       # Set up pandoc for documentation
       - name: Set up Pandoc
         if: steps.check_label.outputs.skip != 'true'
@@ -132,7 +132,7 @@ jobs:
             repos = Sys.getenv("RSPM")
           )
         shell: Rscript {0}
-      
+
       # Set up Quarto - required for rendering the website
       - name: Set up Quarto
         if: steps.check_label.outputs.skip != 'true'
@@ -145,15 +145,15 @@ jobs:
         if: steps.check_label.outputs.skip != 'true'
         run: |
           echo "=== Development Environment Status ==="
-          
+
           # Check R installation
           Rscript -e 'cat("R version:", R.version.string, "\n")'
-          
+
           # Verify Quarto is installed and working
           echo ""
           echo "=== Quarto Status ==="
           quarto --version
           quarto list tools
-          
+
           echo ""
           echo "Development environment setup complete!"

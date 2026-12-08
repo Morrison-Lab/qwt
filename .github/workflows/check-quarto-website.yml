@@ -1,0 +1,63 @@
+# Runs gha's standard check suite for Quarto website repositories in one job.
+#
+# It replaces five single-check callers (junk files, secrets, non-standard
+# characters, workflow lint, bibliography DOIs) and adds the suite's other
+# checks (typos, YAML and Markdown lint, orphaned images, typed output,
+# informal definitions), so a site made from this template gets every check
+# gha adds to the suite through the @v3 tag.
+#
+# Four checks stay in their own callers, and are off in the suite, because
+# the suite does not pass through the options they use
+# (https://github.com/Morrison-Lab/gha/issues/2343):
+# - check-links.yml: weekly schedule and an issue on failure.
+# - check-quarto-links.yml: fragment checks and paths-ignore.
+# - check-new-line-breaks.yml: paths-ignore for _extensions/ and latex-macros/.
+# - check-ai-tells.yml: diff scoping, paths-ignore, and warn-only.
+#
+# The replaced callers reported under their own status names (check-junk-files,
+# check-chars, check-dois, lint / lint-workflows, the secrets job); this suite
+# reports as one, check / check-quarto-website. A repository whose ruleset
+# requires one of the old names must require the new one instead.
+#
+# See https://github.com/Morrison-Lab/gha#readme for every input.
+name: Check Quarto website
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-quarto-website.yml@v3
+    with:
+      junk-patterns: '.DS_Store, ._*, .Rproj.user, .Rhistory, .RData, .httr-oauth, .quarto, Thumbs.db, desktop.ini, *-tmp.yml'
+      check-links: false
+      check-quarto-links: false
+      check-new-line-breaks: false
+      check-ai-tells: false
+      # Scan only the lines added since the base: the PR base on pull requests,
+      # the previous main commit on pushes. With no base (schedule, manual
+      # runs) the typos check skips itself silently.
+      typos-base-ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+      # Vendored extensions are linted upstream, not here.
+      yaml-paths-ignore: '_extensions/**'
+      # README.md is generated from README.Rmd by Pandoc, whose list style
+      # markdownlint rejects; README.Rmd is the file people edit.
+      markdown-paths-ignore: 'README.md'
+      # Diff-scope the list-item splice check the same way. Without a base
+      # it warns, and the annotation gate fails on the warning, so schedule
+      # and manual runs diff against their own commit, which adds no lines.
+      markdown-base-ref: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
+      # PR screenshots are linked from PR bodies by URL, not from source files.
+      orphaned-images-paths-ignore: 'assets/pr-screenshots/**'
+      # lint-qmd's defaults (80-column lines, one H1 per file) contradict
+      # semantic line breaks and Quarto page structure, and the suite has
+      # no per-check fail input to make it warn-only; off until gha has one.
+      lint-qmd: false

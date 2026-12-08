@@ -212,17 +212,26 @@ Configures the GitHub Copilot coding agent's environment for:
 
 **Triggers:** Workflow dispatch, changes to the setup file
 
-### 📚 Check Bibliography DOIs Workflow (`check-bibliography-dois.yml`)
+### ✅ Check Quarto Website Workflow (`check-quarto-website.yml`)
 
-Validates that all books and articles in bibliography files meet DOI requirements:
+Runs the gha standard check suite for Quarto websites in one job:
+junk files, committed secrets, non-standard characters, typos,
+YAML, workflow (actionlint and zizmor) and Markdown linting,
+orphaned images, typed code output, informal definitions, and
+bibliography DOIs.
+Four checks keep their own workflows, because the suite cannot pass
+the options they use: `check-links.yml`, `check-quarto-links.yml`,
+`check-new-line-breaks.yml` and `check-ai-tells.yml`.
+Its `.qmd` lint is off, because that lint's defaults (80-column lines, one
+top-level heading per file) contradict semantic line breaks and Quarto
+page structure.
+The secrets and non-standard-character scans now run on every pull
+request, not only on pushes to main or on pull requests into main.
+See the
+[gha documentation](https://github.com/Morrison-Lab/gha#readme)
+for the inputs that turn each check off or tune it.
 
-- Every book and article must have a DOI field
-- Every DOI must resolve to a valid URL
-- Reference information is checked against DOI metadata for consistency
-
-**Triggers:** Push to main, pull requests, manual dispatch
-
-**Note:** This helps maintain high-quality bibliographic references and ensures all citations are properly traceable.
+**Triggers:** Push to main, pull requests, weekly schedule, manual dispatch
 
 ### 🪪 Check Template Identity Workflow (`check-template-identity.yml`)
 
@@ -235,7 +244,7 @@ In `Morrison-Lab/qwt` itself it passes with a notice.
 
 When any workflow on a commit finishes, re-checks the latest run of every
 workflow on that commit and posts one `annotation-gate` check run, which
-fails on error or warning annotations even when the job that wrote them
+fails on error, warning or notice annotations even when the job that wrote them
 passed.
 
 **Triggers:** Completion of any workflow run, manual dispatch
@@ -282,7 +291,7 @@ conflict resolved by keeping one side of a whole file.
         ├── lint-project.yaml    # R code linting
         ├── copilot-setup-steps.yml  # GitHub Copilot setup
         ├── check-links.yml  # URL reachability checker workflow
-        └── check-bibliography-dois.yml  # Bibliography DOI validation
+        └── check-quarto-website.yml  # Standard check suite
 ```
 
 ## Automated Workflows

@@ -1,6 +1,6 @@
 # zizmor configuration for qwt.
 #
-# See https://docs.zizmor.sh/configuration/. `lint-workflows.yml` runs zizmor
+# See https://docs.zizmor.sh/configuration/. `check-quarto-website.yml` runs zizmor
 # in its default `regular` persona; this file adjusts one audit and nothing
 # else.
 rules:
