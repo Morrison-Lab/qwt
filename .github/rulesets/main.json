@@ -24,8 +24,13 @@
         "dismiss_stale_reviews_on_push": false,
         "required_reviewers": [],
         "require_code_owner_review": false,
+        "dismissal_restriction": {
+          "enabled": false,
+          "allowed_actors": []
+        },
         "require_last_push_approval": false,
         "required_review_thread_resolution": false,
+        "require_extra_approval_for_unattributed_changes": true,
         "allowed_merge_methods": [
           "merge",
           "squash",
@@ -36,16 +41,10 @@
     {
       "type": "copilot_code_review",
       "parameters": {
-        "review_on_push": true,
-        "review_draft_pull_requests": true
+        "review_on_push": false,
+        "review_draft_pull_requests": false
       }
     }
   ],
-  "bypass_actors": [
-    {
-      "actor_id": 2,
-      "actor_type": "RepositoryRole",
-      "bypass_mode": "pull_request"
-    }
-  ]
+  "bypass_actors": []
 }
