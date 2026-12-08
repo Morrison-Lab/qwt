@@ -117,7 +117,7 @@
     "objectID": "chapters/chapter1-slides.html#subsection-1.1.1",
     "href": "chapters/chapter1-slides.html#subsection-1.1.1",
     "title": "Chapter 1: Introduction",
-    "section": "1.1 Subsection 1.1.1",
+    "section": "\n1.1 Subsection 1.1.1",
     "text": "1.1 Subsection 1.1.1"
   },
   {
@@ -136,8 +136,8 @@
     "objectID": "chapters/chapter1.html#subsection-1.1.1",
     "href": "chapters/chapter1.html#subsection-1.1.1",
     "title": "Chapter 1: Introduction",
-    "section": "1.1 Subsection 1.1.1",
-    "text": "1.1 Subsection 1.1.1\nYou can include:\n\nLists like this one\nItalic and bold text\nCode snippets\nLinks: Quarto Documentation",
+    "section": "\n1.1 Subsection 1.1.1",
+    "text": "1.1 Subsection 1.1.1\nYou can include:\n\n\nLists like this one\n\nItalic and bold text\nCode snippets\nLinks: Quarto Documentation",
     "crumbs": [
       "Home",
       "Chapters",
