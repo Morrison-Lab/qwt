@@ -14,6 +14,11 @@
 # - check-new-line-breaks.yml: paths-ignore for _extensions/ and latex-macros/.
 # - check-ai-tells.yml: diff scoping, paths-ignore, and warn-only.
 #
+# The replaced callers reported under their own status names (check-junk-files,
+# check-chars, check-dois, lint / lint-workflows, the secrets job); this suite
+# reports as one, check / check-quarto-website. A repository whose ruleset
+# requires one of the old names must require the new one instead.
+#
 # See https://github.com/Morrison-Lab/gha#readme for every input.
 name: Check Quarto website
 
@@ -37,17 +42,19 @@ jobs:
       check-quarto-links: false
       check-new-line-breaks: false
       check-ai-tells: false
-      # Without a base ref the typos check skips itself; scan only the PR's
-      # added lines (on push and schedule runs there is no PR base, so it skips).
-      typos-base-ref: ${{ github.event.pull_request.base.sha }}
+      # Scan only the lines added since the base: the PR base on pull requests,
+      # the previous main commit on pushes. With no base (schedule, manual
+      # runs) the typos check skips itself silently.
+      typos-base-ref: ${{ github.event.pull_request.base.sha || github.event.before }}
       # Vendored extensions are linted upstream, not here.
       yaml-paths-ignore: '_extensions/**'
       # README.md is generated from README.Rmd by Pandoc, whose list style
       # markdownlint rejects; README.Rmd is the file people edit.
       markdown-paths-ignore: 'README.md'
-      # Diff-scope the list-item splice check to the PR's changes; without
-      # a base ref it skips itself with a warning the annotation gate fails on.
-      markdown-base-ref: ${{ github.event.pull_request.base.sha || github.event.before }}
+      # Diff-scope the list-item splice check the same way. Without a base
+      # it warns, and the annotation gate fails on the warning, so schedule
+      # and manual runs diff against their own commit, which adds no lines.
+      markdown-base-ref: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
       # PR screenshots are linked from PR bodies by URL, not from source files.
       orphaned-images-paths-ignore: 'assets/pr-screenshots/**'
       # lint-qmd's defaults (80-column lines, one H1 per file) contradict
