@@ -23,10 +23,13 @@ jobs:
     uses: Morrison-Lab/gha/.github/workflows/quarto-publish.yml@v3
     with:
       setup-r: true
+      # downlit and xml2 are for `code-link: true`; without them every page warns.
       r-packages: |
         any::knitr
         any::rmarkdown
         any::tibble
+        any::downlit
+        any::xml2
       tinytex: true
       # One bare `quarto render` of every declared format, as before.
       formats: ''
