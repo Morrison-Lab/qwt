@@ -40,10 +40,13 @@ format:
         \usepackage{needspace}
         \usepackage{etoolbox}
         \AtBeginEnvironment{longtable}{\Needspace{8\baselineskip}}
-        % Keep a callout box (exercise, solution, remark) from starting near
-        % the foot of a page: a box shorter than 12 lines moves whole to the
-        % next page, and a longer one keeps its title with its first lines.
-        % A page with no callout does not load tcolorbox, so guard the call.
+        % Keep a callout box from starting near the foot of a page: a box
+        % shorter than 12 lines moves whole to the next page, and a longer
+        % one keeps its title with its first lines. Every tcolorbox here is
+        % a callout (Quarto's own, and callouty-theorem's theorem-type
+        % boxes), and none of them sets `before`, so this applies to all of
+        % them on purpose. A page with no callout does not load tcolorbox,
+        % so guard the call.
         \AtBeginDocument{\ifdefined\tcbset\tcbset{before=\Needspace{12\baselineskip}}\fi}
         % Number theorem-type environments through the whole handout, as the
         % web page does, rather than within each section ("1.1", "2.1", ...).
