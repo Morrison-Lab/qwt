@@ -64,6 +64,7 @@ Mirrors [`.github/copilot-instructions.md`](.github/copilot-instructions.md). Ke
 - **Link check**: tuned in `lychee.toml`; prefer fixing broken links over adding exceptions.
 - **Other CI checks**: `check-quarto-website.yml` runs gha's standard suite, which also verifies bibliography DOIs and flags non-standard characters.
   Fix the flagged source rather than relaxing the check.
+  `check-lab-content.yml` runs the lab's writing and notation checks (title references, citations, heading siblings, theorem-type divs, local macros, equation labels, number sets and others) on the lines a PR adds.
 - **Dependencies**: Dependabot auto-updates the `latex-macros` submodule and GitHub Actions (see `.github/dependabot.yml`); don't bump those by hand unless a PR needs it.
 
 ## ai-config plugin
