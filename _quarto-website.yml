@@ -186,6 +186,8 @@ format:
     include-after-body:
       - page-navigation.html
       - anchor-landing.html
+      # Puts each folded code cell inside the language tab it belongs to.
+      - tabset-code-in-tabs.html
     css: styles.css
     toc: true
     anchor-sections: true
@@ -204,6 +206,10 @@ format:
     number-sections: true
     number-depth: 3
     df-print: paged
+    # Each page ends with a linked list of its #def- divs (def-list.lua,
+    # bundled with callouty-theorem). HTML only: decks and handouts are
+    # unchanged.
+    def-list: true
   docx:
     number-sections: true
     number-depth: 3
@@ -213,6 +219,7 @@ format:
     output-file: "{stem}-slides.html"
     theme: [simple, styles-reveal.scss]
     include-in-header: qwt-reveal-toggle.html
+    include-after-body: tabset-code-in-tabs.html
     slide-number: true
     chalkboard: false
     preview-links: auto
