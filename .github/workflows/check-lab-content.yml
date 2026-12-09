@@ -1,0 +1,179 @@
+# Runs the lab's writing and notation checks that the notes sites made from
+# this template (mds, pds, sds, mcs, psw) run as separate callers, so a new
+# site starts with them. Each job is a thin caller of a Morrison-Lab/gha
+# reusable workflow, with the inputs those sites use.
+#
+# Every check is diff-scoped: on a pull request it reports only lines the PR
+# adds, so existing pages are not re-litigated. A manual run scans the whole
+# tree where the check supports it. No push trigger: a push run has no base
+# to diff against and would report success having checked nothing.
+#
+# Checks with `fail: false` warn without failing their own job; the
+# annotation gate still sees their warnings.
+#
+# Left out on purpose: checks tied to particular subject matter
+# (check-geometric-figures, check-ball-neighborhoods, check-gradient-lhs),
+# which a site that teaches that material adds itself.
+name: Check lab content
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Prose (psw).
+  title-references:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-title-references.yml@v3
+    with:
+      fail: false
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+      paths-ignore: '_extensions/**,**/outtakes/**,latex-macros/**'
+
+  swallowed-citations:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-swallowed-citations.yml@v3
+    with:
+      paths-ignore: '_extensions/**'
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+
+  citation-authors:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-citation-authors.yml@v3
+    with:
+      fail: false
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+      paths-ignore: '_extensions/**,**/outtakes/**,latex-macros/**'
+
+  avoided-words:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-avoided-words.yml@v3
+    with:
+      fail: false
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+      paths-ignore: '_extensions/**,**/outtakes/**,latex-macros/**'
+
+  definite-antecedents:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-definite-antecedents.yml@v3
+
+  self-credits:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-self-credits.yml@v3
+    with:
+      paths-ignore: '_extensions/**,latex-macros/**'
+
+  # Page structure and theorem-type divs.
+  heading-siblings:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-heading-siblings.yml@v3
+    with:
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+      paths-ignore: '_extensions/**,**/outtakes/**,latex-macros/**'
+
+  div-ids:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-div-ids.yml@v3
+    with:
+      paths-ignore: '_extensions/**'
+
+  result-titles:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-result-titles.yml@v3
+    with:
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+      paths-ignore: '_extensions/**,**/outtakes/**,latex-macros/**'
+
+  def-commentary:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-def-commentary.yml@v3
+    with:
+      paths-ignore: '_extensions/**,latex-macros/**'
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+
+  lone-subfloats:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-lone-subfloats.yml@v3
+    with:
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+
+  # Math notation (the macros library's notation rules).
+  local-macros:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-local-macros.yml@v3
+    with:
+      submodules: 'true'
+      library: 'latex-macros/macros.qmd'
+      paths-ignore: '_extensions/**'
+      fail: true
+
+  fform-paren:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-fform-paren.yml@v3
+    with:
+      macros-file: 'latex-macros/macros.qmd'
+      paths-ignore: '_extensions/**'
+      fail: true
+
+  tautological-equations:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-tautological-equations.yml@v3
+    with:
+      submodule-paths: latex-macros
+      paths-ignore: '_extensions/**'
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+
+  equation-labels:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-equation-labels.yml@v3
+    with:
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+
+  number-sets:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-number-sets.yml@v3
+    with:
+      paths-ignore: '_extensions/**,latex-macros/**'
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+
+  index-parens:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-index-parens.yml@v3
+    with:
+      paths-ignore: '_extensions/**,latex-macros/**'
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+
+  double-inequalities:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-double-inequalities.yml@v3
+    with:
+      paths-ignore: '_extensions/**'
+      whole-tree: ${{ github.event_name == 'workflow_dispatch' }}
+
+  precedence-parens:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-precedence-parens.yml@v3
+    with:
+      paths-ignore: '_extensions/**,latex-macros/**'
