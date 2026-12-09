@@ -35,6 +35,10 @@ filters:
 format:
   pdf:
     filters:
+      # Keeps each remark's and solution's \label with its title, so a
+      # callout box split across pages cannot drop it (see the filter).
+      - path: label-first.lua
+        at: post-render
       - Morrison-Lab/callouty-theorem
       # Listed by path: see tools/install-extensions.py.
       - _extensions/coatless-quarto/custom-callout/customcallout.lua
@@ -44,6 +48,25 @@ format:
         \usepackage{needspace}
         \usepackage{etoolbox}
         \AtBeginEnvironment{longtable}{\Needspace{8\baselineskip}}
+        % Keep a callout box from starting near the foot of a page: a box
+        % shorter than 12 lines moves whole to the next page, and a longer
+        % one keeps its title with its first lines. Every tcolorbox here is
+        % a callout (Quarto's own, and callouty-theorem's theorem-type
+        % boxes), and none of them sets `before`, so this applies to all of
+        % them on purpose. A page with no callout does not load tcolorbox,
+        % so guard the call.
+        \AtBeginDocument{\ifdefined\tcbset\tcbset{before=\Needspace{12\baselineskip}}\fi}
+        % Number theorem-type environments through the whole handout, as the
+        % web page does, rather than within each section ("1.1", "2.1", ...).
+        % refremark and refsolution are Quarto's counters for #rem- and #sol-
+        % divs.
+        \makeatletter
+        \AtBeginDocument{%
+          \@for\thm:=theorem,lemma,corollary,proposition,conjecture,definition,example,exercise,refremark,refsolution\do{%
+            \@ifundefined{c@\thm}{}{\counterwithout{\thm}{section}}%
+          }%
+        }
+        \makeatother
 
 knitr:
   opts_chunk:
