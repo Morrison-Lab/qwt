@@ -34,6 +34,8 @@ Authoritative style guides:
   The index also records each cross-referenceable id's number and title, each page's title and the site's title, for `cross-site-xrefs.lua`
 - `cross-site-xrefs.lua` --- filter that turns `@mcs:def-function`, a label on another lab notes site, into a link to the page of that site that holds it, labeled "Definition 1 in Functions (Math for Computer Science)";
   it fetches that site's `anchor-index.json` at render time and caches it in `.quarto/cross-site-xrefs/`
+- `cross-page-refs.lua` --- filter that turns `@def-foo`, cited on one page and defined on another page of the site, into a link to that page, which Quarto's own cross-references cannot do across website pages;
+  a site that includes subfiles from another lab site's submodule lists those submodules under `cross-page-refs: fallbacks:` (the same file as in `Morrison-Lab/dsc` and `Morrison-Lab/fp`)
 - `styles.css` --- website styling; `styles-reveal.scss`, `qwt-reveal-toggle.html` (the same four-theme dropdown for slides), and the `revealjs-*.lua` filters drive the reveal.js slide output
 - `assets/`, `images/` --- static image and asset files (site pages, docs, CI/PR screenshots)
 - `.github/workflows/` --- CI workflow definitions

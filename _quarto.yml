@@ -19,6 +19,12 @@ execute:
 filters:
   # First, so the filters after it see @site:label references as the links they become.
   - cross-site-xrefs.lua
+  # Then turns a cited id that another page of this site defines, such as
+  # @def-derivative cited from chapter 1, into a link, before Quarto's
+  # cross-reference filter marks it unresolved. A site that includes
+  # subfiles from another lab site's submodule names those submodules in
+  # `cross-page-refs: fallbacks: [...]` (see the filter's header).
+  - cross-page-refs.lua
   - div-anchors
   - slidebreak
   - equation-anchors
