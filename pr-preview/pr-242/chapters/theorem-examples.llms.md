@@ -4,7 +4,7 @@ Code
 
 Published
 
-Last modified: 2026-12-08 16:19:26 (PST)
+Last modified: 2026-12-08 16:28:03 (PST)
 
 This chapter demonstrates all the theorem-like environments available through the `callouty-theorem` and `custom-callout` extensions.
 
@@ -133,5 +133,9 @@ Here’s an example that combines multiple theorem types:
 To reference a label on another of the lab’s notes sites, write the site’s name, a colon, and the label. `@psw:def-active-voice` becomes a link to that definition on *Principles of Scientific Writing*: [Definition 6 in Defining terms clearly (Principles of Scientific Writing)](https://morrison-lab.github.io/psw/chapters/defining-terms.html#def-active-voice). `[active voice](@psw:def-active-voice)` links your own text instead: [active voice](https://morrison-lab.github.io/psw/chapters/defining-terms.html#def-active-voice).
 
 # References
+
+# Definitions on this page
+
+- [Definition 1 (Derivative)](#def-derivative)
 
 Back to top

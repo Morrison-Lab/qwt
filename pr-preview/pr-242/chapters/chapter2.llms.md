@@ -4,7 +4,7 @@ Code
 
 Published
 
-Last modified: 2026-12-08 16:19:26 (PST)
+Last modified: 2026-12-08 16:28:03 (PST)
 
 This is the second chapter. Continue building your website with more chapters.
 
@@ -62,15 +62,11 @@ Then reference the figure in text using `@fig-example`.
 
 > **NOTE:**
 >
-> > **NOTE:**
-> >
-> > This is a sample lemma-style div using the standard class name `lem`.
+> **Lemma 1** This is a sample lemma-style div using the standard class name `lem`.
 
 > **NOTE:**
 >
-> > **NOTE:**
-> >
-> > This is a sample example-style div using the standard class name `exm`.
+> **Example 1** This is a sample example-style div using the standard class name `exm`.
 
 # References
 
