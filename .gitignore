@@ -76,6 +76,10 @@ renv/lock/
 renv/python/
 renv/sandbox/
 renv/staging/
+# Fetched at render time by tools/install-extensions.py, which publishes no
+# license to vendor it under.
+/_extensions/coatless-quarto/
+
 # Lychee link checker
 .lycheecache/
 lychee-output/
