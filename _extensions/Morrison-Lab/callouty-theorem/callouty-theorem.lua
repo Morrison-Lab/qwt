@@ -179,19 +179,25 @@ local function apply_div_callout_overrides(callout_tbl, source_attr)
     return
   end
 
-  local attrs = source_attr.attributes
-  for _, key in ipairs({"type", "appearance"}) do
-    if attrs[key] ~= nil then
-      callout_tbl[key] = attrs[key]
+  local attr = pandoc.Attr("", source_attr.classes)
+  for key, value in pairs(source_attr.attributes) do
+    if key == "type" or key == "appearance" then
+      callout_tbl[key] = value
+    elseif key == "collapse" or key == "icon" then
+      local parsed = parse_boolean_attr(value, key)
+      if parsed ~= nil then
+        callout_tbl[key] = parsed
+      end
+    else
+      attr.attributes[key] = value
     end
   end
+  callout_tbl.attr = attr
 
-  for _, key in ipairs({"collapse", "icon"}) do
-    local parsed = parse_boolean_attr(attrs[key], key)
-    if parsed ~= nil then
-      callout_tbl[key] = parsed
-    end
-  end
+  -- Remove the classes and attributes now transferred to the callout.
+  -- Leave the theorem's identifier and name unchanged.
+  source_attr.classes = pandoc.List()
+  source_attr.attributes = {}
 end
 
 -- LaTeX cannot nest tcolorbox callouts: Quarto prints an inner one as a block quote
@@ -300,7 +306,10 @@ local function calloutify(el, is_proof)
   -- The header now names the element, so mark the callout for the stylesheet
   -- to drop the body's repeat of it.
   if callout_tbl.title then
-    callout_tbl.attr = pandoc.Attr('', {'callouty-titled'})
+    -- Add to the attributes the div's own were transferred into, not replace them.
+    local attr = callout_tbl.attr or pandoc.Attr()
+    attr.classes:insert('callouty-titled')
+    callout_tbl.attr = attr
   end
 
   mark_nested_floats((el.div and el.div.content) or el.content)
@@ -312,7 +321,8 @@ end
 -- table into a FloatRefTarget node, which is neither a theorem nor a proof.
 -- The callout only wraps it, so Quarto still numbers it and resolves `@fig-x`.
 -- The caption already carries "Figure 1", so there is no title override or `title-ref`.
-local float_types = { fig = true, tbl = true }
+-- Any float type configured under `callouty-theorem:` is wrapped, so a custom type
+-- declared with `crossref: custom:` (`kind: float`) gets a callout like `fig` and `tbl`.
 
 local function calloutify_float(el)
   -- In LaTeX the callout is a tcolorbox, and footnotes inside one (a table of links
@@ -322,7 +332,7 @@ local function calloutify_float(el)
     return el
   end
   local typ = refType(el.identifier)
-  if not typ or not float_types[typ] then
+  if not typ then
     return el
   end
   if not callouty_meta or not callouty_meta[typ] then
@@ -342,6 +352,42 @@ local function calloutify_float(el)
     callout_tbl = shallow_copy(callouty_meta[typ]["callout"])
   end
   apply_div_callout_overrides(callout_tbl, {attributes = el.attributes})
+
+  -- `title-from-caption: true` puts the float's numbered label and caption on a title
+  -- bar ("Dataset 1: The WCGS data"), which folds like a theorem's, and the stylesheet
+  -- drops the float's own copy of the caption. HTML only: the PDF keeps the plain float.
+  local meta_typ = type(callouty_meta[typ]) == "table" and callouty_meta[typ] or {}
+  -- The caption is one Plain block, or a list of blocks.
+  local caption = el.caption_long
+  if caption and caption.t then
+    caption = pandoc.Blocks({caption})
+  end
+  local title_from_caption = meta_typ["title-from-caption"] == true
+    or meta_typ["title-from-caption"] == "true"
+  -- A heading that opens the float is its caption, as a heading is a theorem's title.
+  -- Quarto took the div's last paragraph as the caption, so that paragraph goes back to
+  -- the end of the body.
+  local body = el.content
+  if title_from_caption and body and body.t then
+    body = pandoc.Blocks({body})
+  end
+  if title_from_caption and body and #body > 0 and body[1].t == "Header" then
+    local header = body:remove(1)
+    if caption and #caption > 0 then
+      body:extend(caption)
+    end
+    caption = pandoc.Blocks({pandoc.Plain(header.content)})
+    el.content = body
+    el.caption_long = caption
+  end
+  if quarto.doc.is_format("html") and title_from_caption and caption and #caption > 0 then
+    local title = pandoc.List({label_cite(el.identifier), pandoc.Str(":"), pandoc.Space()})
+    title:extend(pandoc.utils.blocks_to_inlines(caption))
+    callout_tbl.title = title
+    local attr = callout_tbl.attr or pandoc.Attr()
+    attr.classes:insert("callouty-float-titled")
+    callout_tbl.attr = attr
+  end
 
   -- The filter receives the node's data table; the node itself, which carries every
   -- field (caption, subfigures, layout), is its `__quarto_custom_node`.
