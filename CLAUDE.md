@@ -34,6 +34,7 @@ Authoritative style guides:
   The index also records each cross-referenceable id's number and title, each page's title and the site's title, for `cross-site-xrefs.lua`
 - `cross-site-xrefs.lua` --- filter that turns `@mcs:def-function`, a label on another lab notes site, into a link to the page of that site that holds it, labeled "Definition 1 in Functions (Math for Computer Science)";
   it fetches that site's `anchor-index.json` at render time and caches it in `.quarto/cross-site-xrefs/`
+- `label-first.lua` --- PDF-only post-render filter that moves each remark's and solution's `\label` to just after its title, so a callout box split across pages cannot drop it (the same file as in `Morrison-Lab/mcs`)
 - `styles.css` --- website styling; `styles-reveal.scss`, `qwt-reveal-toggle.html` (the same four-theme dropdown for slides), and the `revealjs-*.lua` filters drive the reveal.js slide output
 - `assets/`, `images/` --- static image and asset files (site pages, docs, CI/PR screenshots)
 - `.github/workflows/` --- CI workflow definitions
