@@ -6,6 +6,10 @@ project:
   # on to the page that holds it now.
   post-render:
     - anchor-index.py
+  # A third-party extension with no license is fetched, not vendored.
+  # See tools/install-extensions.py.
+  pre-render:
+    - tools/install-extensions.py
   render:
     - "*.qmd"
     - "chapters/*.qmd"
@@ -174,7 +178,11 @@ format:
   html:
     filters:
       - Morrison-Lab/callouty-theorem
-      - coatless-quarto/custom-callout
+      # custom-callout is listed by path, not as an extension name: Quarto looks
+      # extensions up before a `pre-render` script runs, so the copy that
+      # tools/install-extensions.py fetches would not be found by name.
+      - _extensions/coatless-quarto/custom-callout/customcallout.lua
+      - _extensions/coatless-quarto/custom-callout/fa.lua
     theme:
       light: [cosmo, offwhite.scss]
       dark: darkly
@@ -186,6 +194,8 @@ format:
     include-after-body:
       - page-navigation.html
       - anchor-landing.html
+      # Puts each folded code cell inside the language tab it belongs to.
+      - tabset-code-in-tabs.html
     css: styles.css
     toc: true
     anchor-sections: true
@@ -204,7 +214,20 @@ format:
     number-sections: true
     number-depth: 3
     df-print: paged
+    # Each page ends with a linked list of its #def- divs (def-list.lua,
+    # bundled with callouty-theorem). HTML only: decks and handouts are
+    # unchanged.
+    def-list: true
   docx:
+    # Pandoc has no macro definitions for Word, so it prints each formula that
+    # uses a lab macro as raw TeX and warns "Could not convert TeX math", which
+    # fails the preview. expand-macros.lua expands the macros first, and
+    # docx-vecf.lua then rewrites the vector mark, whose tilde-under Word's
+    # math converter cannot read, as \tilde{...} (macros#495). HTML, slides and
+    # PDF load the macros themselves and are unchanged.
+    filters:
+      - latex-macros/expand-macros.lua
+      - latex-macros/docx-vecf.lua
     number-sections: true
     number-depth: 3
     df-print: tibble
@@ -213,6 +236,7 @@ format:
     output-file: "{stem}-slides.html"
     theme: [simple, styles-reveal.scss]
     include-in-header: qwt-reveal-toggle.html
+    include-after-body: tabset-code-in-tabs.html
     slide-number: true
     chalkboard: false
     preview-links: auto

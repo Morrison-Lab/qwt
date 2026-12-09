@@ -11,6 +11,7 @@
 !theme-picker.html
 !page-navigation.html
 !anchor-landing.html
+!tabset-code-in-tabs.html
 *_files/
 site_libs/
 
@@ -76,6 +77,10 @@ renv/lock/
 renv/python/
 renv/sandbox/
 renv/staging/
+# Fetched at render time by tools/install-extensions.py, which publishes no
+# license to vendor it under.
+/_extensions/coatless-quarto/
+
 # Lychee link checker
 .lycheecache/
 lychee-output/
