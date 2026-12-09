@@ -213,6 +213,15 @@ format:
     number-depth: 3
     df-print: paged
   docx:
+    # Pandoc has no macro definitions for Word, so it prints each formula that
+    # uses a lab macro as raw TeX and warns "Could not convert TeX math", which
+    # fails the preview. expand-macros.lua expands the macros first, and
+    # docx-vecf.lua then rewrites the vector mark, whose tilde-under Word's
+    # math converter cannot read, as \tilde{...} (macros#495). HTML, slides and
+    # PDF load the macros themselves and are unchanged.
+    filters:
+      - latex-macros/expand-macros.lua
+      - latex-macros/docx-vecf.lua
     number-sections: true
     number-depth: 3
     df-print: tibble
