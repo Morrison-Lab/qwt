@@ -4,7 +4,7 @@ Code
 
 Published
 
-Last modified: 2026-12-10 01:40:22 (PST)
+Last modified: 2026-12-10 01:49:49 (PST)
 
 This chapter demonstrates all the theorem-like environments available through the `callouty-theorem` and `custom-callout` extensions.
 
