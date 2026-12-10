@@ -103,8 +103,9 @@ local function site_url(root)
     local text = "\n" .. (read_file(pandoc.path.join({ root, name })) or "") .. "\n"
     -- The top-level `website:` block runs to the next unindented line.
     local block = text:match("\nwebsite:[^\n]*\n(.-)\n[^%s#]") or text:match("\nwebsite:[^\n]*\n(.*)")
-    local url = block and block:match("^  site%-url:%s*[\"']?([^%s\"']+)")
-      or block and block:match("\n  site%-url:%s*[\"']?([^%s\"']+)")
+    -- Its keys share the indentation of its first key line, whatever it is.
+    local indent = block and ("\n" .. block):match("\n([ \t]+)[^%s#]")
+    local url = indent and ("\n" .. block):match("\n" .. indent .. "site%-url:%s*[\"']?([^%s\"']+)")
     if url then return url end
   end
   return nil
