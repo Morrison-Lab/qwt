@@ -53,32 +53,35 @@ local function write_file(file, text)
 end
 
 -- The published JSON, decoded, or nil when it cannot be had.
+-- The cache is named by a hash of the URL, so a changed or second URL never
+-- reads another URL's copy. Its stamp records the last fetch attempt, failed
+-- or not, so within `max_age` of a failure the site's other pages skip the
+-- fetch instead of each waiting on it again.
 local function neighborhoods(url, max_age)
   local root = quarto.project.directory
   local cache_dir = root and pandoc.path.join({ root, ".quarto", "topic-neighborhoods" })
-  local cache = cache_dir and pandoc.path.join({ cache_dir, "neighborhoods.json" })
-  local stamp_file = cache_dir and pandoc.path.join({ cache_dir, "neighborhoods.time" })
+  local key = pandoc.utils.sha1(url)
+  local cache = cache_dir and pandoc.path.join({ cache_dir, key .. ".json" })
+  local stamp_file = cache_dir and pandoc.path.join({ cache_dir, key .. ".time" })
   local text = cache and read_file(cache)
   local stamp = stamp_file and tonumber(read_file(stamp_file) or "")
   local age = stamp and (os.time() - stamp) or math.huge
-  if not text or age > max_age then
+  if age > max_age then
     local ok, _, body = pcall(pandoc.mediabag.fetch, url)
+    if cache_dir then
+      pandoc.system.make_directory(cache_dir, true)
+      write_file(stamp_file, tostring(os.time()))
+    end
     if ok then
       text = body
-      if cache_dir then
-        pandoc.system.make_directory(cache_dir, true)
-        write_file(cache, text)
-        write_file(stamp_file, tostring(os.time()))
-      end
+      if cache then write_file(cache, text) end
     elseif text then
       warn("could not fetch " .. url .. "; using the copy cached " .. age .. " s ago")
-      -- Restamp the stale copy, so the site's other pages reuse it
-      -- instead of each waiting on a fetch that just failed.
-      write_file(stamp_file, tostring(os.time()))
-    else
-      warn("could not fetch " .. url .. ", and no copy is cached; no diagram added")
-      return nil
     end
+  end
+  if not text then
+    warn("could not fetch " .. url .. ", and no copy is cached; no diagram added")
+    return nil
   end
   local ok, data = pcall(quarto.json.decode, text)
   if not ok or type(data) ~= "table" or type(data.pages) ~= "table" then
