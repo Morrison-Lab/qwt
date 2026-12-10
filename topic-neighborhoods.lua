@@ -72,6 +72,9 @@ local function neighborhoods(url, max_age)
       end
     elseif text then
       warn("could not fetch " .. url .. "; using the copy cached " .. age .. " s ago")
+      -- Restamp the stale copy, so the site's other pages reuse it
+      -- instead of each waiting on a fetch that just failed.
+      write_file(stamp_file, tostring(os.time()))
     else
       warn("could not fetch " .. url .. ", and no copy is cached; no diagram added")
       return nil
@@ -94,8 +97,11 @@ local function site_url(root)
     table.insert(files, 1, "_quarto-" .. profile .. ".yml")
   end
   for _, name in ipairs(files) do
-    local text = read_file(pandoc.path.join({ root, name })) or ""
-    local url = text:match("\n%s*site%-url:%s*[\"']?([^%s\"']+)")
+    local text = "\n" .. (read_file(pandoc.path.join({ root, name })) or "") .. "\n"
+    -- The top-level `website:` block runs to the next unindented line.
+    local block = text:match("\nwebsite:[^\n]*\n(.-)\n[^%s#]") or text:match("\nwebsite:[^\n]*\n(.*)")
+    local url = block and block:match("^  site%-url:%s*[\"']?([^%s\"']+)")
+      or block and block:match("\n  site%-url:%s*[\"']?([^%s\"']+)")
     if url then return url end
   end
   return nil
