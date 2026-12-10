@@ -1,0 +1,48 @@
+# Issue form for readers, students included, who found a mistake on the site.
+# Shared by the lab's notes sites: edit it here in qwt. A site that lists it in
+# its .github/workflows/sync-site-scaffolding.yml, a caller of
+# https://github.com/Morrison-Lab/gha/blob/main/.github/workflows/sync-shared-fragments.yml,
+# vendors a copy (https://github.com/Morrison-Lab/csci201/issues/112).
+name: Report an error
+description: A typo, a wrong statement, a confusing explanation, or a broken link on the website.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to report this.
+        Anyone on the internet can read this issue,
+        so keep it to the public course materials.
+        If you are a student in a course that uses these notes,
+        ask about your own work, your grades,
+        or a graded assignment and its solution
+        in a private message to your instructor,
+        through the course's Canvas site, instead.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: >-
+        The link to the page, or to the section, with the problem.
+        To point to one section, hover over its heading and copy the link from the link icon beside it.
+      placeholder: https://...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: >-
+        Quote the text, equation, or code that seems wrong,
+        and say why you think so.
+        A screenshot helps too: paste it into this box.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix
+      description: >-
+        What you think it should say, if you know.
+        It is fine to leave this empty.
+    validations:
+      required: false

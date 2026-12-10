@@ -1,0 +1,47 @@
+# Issue form for readers, students included, who want something new or different.
+# Shared by the lab's notes sites: edit it here in qwt. A site that lists it in
+# its .github/workflows/sync-site-scaffolding.yml, a caller of
+# https://github.com/Morrison-Lab/gha/blob/main/.github/workflows/sync-shared-fragments.yml,
+# vendors a copy (https://github.com/Morrison-Lab/csci201/issues/112).
+name: Request a change
+description: Ask for a new example, exercise, explanation, or website feature.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting an improvement.
+        Anyone on the internet can read this issue,
+        so keep it to the public course materials.
+        If you are a student in a course that uses these notes,
+        ask about your own work, your grades,
+        or a graded assignment and its solution
+        in a private message to your instructor,
+        through the course's Canvas site, instead.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: >-
+        The link to the page or section your request is about, if there is one.
+      placeholder: https://...
+    validations:
+      required: false
+  - type: textarea
+    id: request
+    attributes:
+      label: What would you like?
+      description: >-
+        For example, another worked example of a topic,
+        more practice exercises,
+        a different way to explain an idea,
+        or a change to how the website works.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: How would it help you?
+      description: >-
+        What you were trying to do or understand when you thought of this.
+    validations:
+      required: false
