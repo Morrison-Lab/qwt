@@ -36,6 +36,10 @@ Authoritative style guides:
   The index also records each cross-referenceable id's number and title, each page's title and the site's title, for `cross-site-xrefs.lua`
 - `cross-site-xrefs.lua` --- filter that turns `@mcs:def-function`, a label on another lab notes site, into a link to the page of that site that holds it, labeled "Definition 1 in Functions (Math for Computer Science)";
   it fetches that site's `anchor-index.json` at render time and caches it in `.quarto/cross-site-xrefs/`
+- `topic-neighborhoods.lua` --- filter that puts a "how this page connects" Mermaid diagram at the top of each page a course's topic map names, from a JSON file the course site publishes
+  (for CSCI 201, `https://morrison-lab.github.io/csci201/topic-neighborhoods.json`, written by csci201's `tools/course_connections.py`);
+  a site turns it on by listing it under `filters:` and setting `topic-neighborhoods: url:` in its metadata.
+  qwt ships it but does not turn it on; the notes sites vendor it through `sync-site-scaffolding.yml`
 - `label-first.lua` --- PDF-only post-render filter that moves each remark's and solution's `\label` to just after its title, so a callout box split across pages cannot drop it (the same file as in `Morrison-Lab/mcs`)
 - `cross-page-refs.lua` --- filter that turns `@def-foo`, cited on one page and defined on another page of the site, into a link to that page, which Quarto's own cross-references cannot do across website pages;
   a site that includes subfiles from another lab site's submodule lists those submodules under `cross-page-refs: fallbacks:` (the same file as in `Morrison-Lab/dsc` and `Morrison-Lab/fp`)

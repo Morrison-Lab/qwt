@@ -1,0 +1,169 @@
+-- Put a "how this page connects" diagram under a page's title, from a JSON
+-- file another site publishes (Morrison-Lab/csci201, topic map follow-up).
+--
+-- A course site that maps how its topics build on each other publishes, for
+-- each notes page that teaches one of its topics, a Mermaid diagram of that
+-- page's topics and the topics just before and after them.
+-- csci201's tools/course_connections.py writes such a file,
+-- topic-neighborhoods.json:
+--
+--   { "map": "<URL of the course's full topic map>",
+--     "title": "<the course's name>",
+--     "pages": { "<absolute URL of a notes page>": "<Mermaid text>", ... } }
+--
+-- A site turns the filter on in its metadata:
+--
+--   topic-neighborhoods:
+--     url: "https://morrison-lab.github.io/csci201/topic-neighborhoods.json"
+--     max-age: 3600   # seconds a fetched copy is reused (optional)
+--
+-- The page's own URL is the site's `website: site-url` plus the page's path,
+-- with .qmd replaced by .html; a page the file does not name is left alone.
+-- HTML only: slides and PDF handouts are unchanged.
+-- The file is cached in `.quarto/topic-neighborhoods/`, so a render fetches it
+-- once, not once per page; with no network a cached copy of any age is used,
+-- and with none cached the page is left alone and a warning says so.
+--
+-- Quarto draws a ```{mermaid} cell before any filter runs, so this filter
+-- writes the same HTML Quarto writes for one (`<pre class="mermaid mermaid-js">`)
+-- and adds Quarto's own Mermaid scripts as a dependency.
+
+local MAX_AGE = 3600
+local warned = {}
+
+local function warn(message)
+  if warned[message] then return end
+  warned[message] = true
+  quarto.log.warning("topic-neighborhoods: " .. message)
+end
+
+local function read_file(file)
+  local f = io.open(file, "r")
+  if not f then return nil end
+  local text = f:read("a")
+  f:close()
+  return text
+end
+
+local function write_file(file, text)
+  local f = io.open(file, "w")
+  if not f then return end
+  f:write(text)
+  f:close()
+end
+
+-- The published JSON, decoded, or nil when it cannot be had.
+local function neighborhoods(url, max_age)
+  local root = quarto.project.directory
+  local cache_dir = root and pandoc.path.join({ root, ".quarto", "topic-neighborhoods" })
+  local cache = cache_dir and pandoc.path.join({ cache_dir, "neighborhoods.json" })
+  local stamp_file = cache_dir and pandoc.path.join({ cache_dir, "neighborhoods.time" })
+  local text = cache and read_file(cache)
+  local stamp = stamp_file and tonumber(read_file(stamp_file) or "")
+  local age = stamp and (os.time() - stamp) or math.huge
+  if not text or age > max_age then
+    local ok, _, body = pcall(pandoc.mediabag.fetch, url)
+    if ok then
+      text = body
+      if cache_dir then
+        pandoc.system.make_directory(cache_dir, true)
+        write_file(cache, text)
+        write_file(stamp_file, tostring(os.time()))
+      end
+    elseif text then
+      warn("could not fetch " .. url .. "; using the copy cached " .. age .. " s ago")
+    else
+      warn("could not fetch " .. url .. ", and no copy is cached; no diagram added")
+      return nil
+    end
+  end
+  local ok, data = pcall(quarto.json.decode, text)
+  if not ok or type(data) ~= "table" or type(data.pages) ~= "table" then
+    warn(url .. " is not a topic-neighborhoods file; no diagram added")
+    return nil
+  end
+  return data
+end
+
+-- The site's `website: site-url`. Quarto does not pass the `website` key to
+-- filters, so read it from the project's config files: _quarto.yml and the
+-- _quarto-<profile>.yml of each active profile.
+local function site_url(root)
+  local files = { "_quarto.yml" }
+  for _, profile in ipairs(quarto.project.profile or {}) do
+    table.insert(files, 1, "_quarto-" .. profile .. ".yml")
+  end
+  for _, name in ipairs(files) do
+    local text = read_file(pandoc.path.join({ root, name })) or ""
+    local url = text:match("\n%s*site%-url:%s*[\"']?([^%s\"']+)")
+    if url then return url end
+  end
+  return nil
+end
+
+-- This page's published URL, from the site's URL and the page's path.
+local function page_url()
+  local root = quarto.project.directory
+  local input = quarto.doc.input_file
+  if not root or not input then return nil end
+  local site = site_url(root)
+  if not site then
+    warn("no `site-url` found in the project's config; no diagram added")
+    return nil
+  end
+  local rel = pandoc.path.make_relative(input, root):gsub("\\", "/"):gsub("%.qmd$", ".html")
+  return site:gsub("/?$", "/") .. rel
+end
+
+local function escape(text)
+  return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+local function add_mermaid()
+  local share = os.getenv("QUARTO_SHARE_PATH")
+  if not share then
+    warn("QUARTO_SHARE_PATH is unset, so Mermaid cannot be added; no diagram added")
+    return false
+  end
+  local dir = pandoc.path.join({ share, "formats", "html", "mermaid" })
+  quarto.doc.add_html_dependency({
+    name = "quarto-diagram",
+    scripts = {
+      pandoc.path.join({ dir, "mermaid.min.js" }),
+      { path = pandoc.path.join({ dir, "mermaid-init.js" }), afterBody = true },
+    },
+    stylesheets = { pandoc.path.join({ dir, "mermaid.css" }) },
+  })
+  return true
+end
+
+function Pandoc(doc)
+  if not quarto.doc.is_format("html") or quarto.doc.is_format("revealjs") then return nil end
+  local meta = doc.meta["topic-neighborhoods"]
+  if type(meta) ~= "table" or not meta.url then return nil end
+  local url = pandoc.utils.stringify(meta.url)
+  local max_age = tonumber(meta["max-age"] and pandoc.utils.stringify(meta["max-age"]) or "") or MAX_AGE
+  local here = page_url()
+  if not here then return nil end
+  local data = neighborhoods(url, max_age)
+  local diagram = data and data.pages[here]
+  if not diagram or not add_mermaid() then return nil end
+  local course = data.title or "the course"
+  local intro = pandoc.Para({
+    pandoc.Str("How this page connects to the rest of " .. course .. ":"),
+    pandoc.Space(),
+    pandoc.Str("its topics are in bold, with the topics just before and after them."),
+    pandoc.Space(),
+  })
+  if data.map then
+    intro.content:extend({
+      pandoc.Str("See the"), pandoc.Space(),
+      pandoc.Link({ pandoc.Str("full topic map") }, data.map), pandoc.Str("."),
+    })
+  end
+  local figure = pandoc.RawBlock("html",
+    '<pre class="mermaid mermaid-js">' .. escape(diagram) .. "</pre>")
+  local box = pandoc.Div({ intro, figure }, pandoc.Attr("", { "topic-neighborhood" }))
+  doc.blocks:insert(1, box)
+  return doc
+end
