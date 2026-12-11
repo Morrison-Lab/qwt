@@ -91,7 +91,9 @@ local function neighborhoods(url, max_age)
     return nil
   end
   local ok, data = pcall(quarto.json.decode, text)
-  if not ok or type(data) ~= "table" or type(data.pages) ~= "table" then
+  local function is_map(m) return type(m) == "table" end
+  if not ok or type(data) ~= "table"
+      or not (is_map(data.pages) or is_map(data.before) or is_map(data.after)) then
     warn(url .. " is not a topic-neighborhoods file; no diagram added")
     return nil
   end
@@ -168,6 +170,19 @@ local function box(sentence, diagram, map)
   return pandoc.Div({ intro, figure }, pandoc.Attr("", { "topic-neighborhood" }))
 end
 
+-- Where the end-of-page diagram goes: before the page's bibliography
+-- (a top-level `::: {#refs}` Div and the heading just above it), so it
+-- stays with the page's own content; otherwise after the last block.
+local function end_position(blocks)
+  for i, block in ipairs(blocks) do
+    if block.t == "Div" and block.identifier == "refs" then
+      if i > 1 and blocks[i - 1].t == "Header" then return i - 1 end
+      return i
+    end
+  end
+  return #blocks + 1
+end
+
 function Pandoc(doc)
   if not quarto.doc.is_format("html") or quarto.doc.is_format("revealjs") then return nil end
   local meta = doc.meta["topic-neighborhoods"]
@@ -197,7 +212,7 @@ function Pandoc(doc)
     doc.blocks:insert(1, box(sentence, before, data.map))
   end
   if after then
-    doc.blocks:insert(box("What builds on this page in " .. course
+    doc.blocks:insert(end_position(doc.blocks), box("What builds on this page in " .. course
       .. ": arrows lead from this page's topics, in bold, to later topics.", after, data.map))
   end
   return doc
