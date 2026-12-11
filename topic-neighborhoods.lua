@@ -170,6 +170,19 @@ local function box(sentence, diagram, map)
   return pandoc.Div({ intro, figure }, pandoc.Attr("", { "topic-neighborhood" }))
 end
 
+-- Where the end-of-page diagram goes: before the page's bibliography
+-- (a top-level `::: {#refs}` Div and the heading just above it), so it
+-- stays with the page's own content; otherwise after the last block.
+local function end_position(blocks)
+  for i, block in ipairs(blocks) do
+    if block.t == "Div" and block.identifier == "refs" then
+      if i > 1 and blocks[i - 1].t == "Header" then return i - 1 end
+      return i
+    end
+  end
+  return #blocks + 1
+end
+
 function Pandoc(doc)
   if not quarto.doc.is_format("html") or quarto.doc.is_format("revealjs") then return nil end
   local meta = doc.meta["topic-neighborhoods"]
@@ -199,7 +212,7 @@ function Pandoc(doc)
     doc.blocks:insert(1, box(sentence, before, data.map))
   end
   if after then
-    doc.blocks:insert(box("What builds on this page in " .. course
+    doc.blocks:insert(end_position(doc.blocks), box("What builds on this page in " .. course
       .. ": arrows lead from this page's topics, in bold, to later topics.", after, data.map))
   end
   return doc
