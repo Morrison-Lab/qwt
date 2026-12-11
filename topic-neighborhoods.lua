@@ -1,15 +1,22 @@
--- Put a "how this page connects" diagram under a page's title, from a JSON
--- file another site publishes (Morrison-Lab/csci201, topic map follow-up).
+-- Put "how this page connects" diagrams on a page, from a JSON file another
+-- site publishes (Morrison-Lab/csci201, topic map follow-up): under the
+-- page's title, the topics the page builds on; at its end, the topics that
+-- build on it.
 --
 -- A course site that maps how its topics build on each other publishes, for
--- each notes page that teaches one of its topics, a Mermaid diagram of that
+-- each notes page that teaches one of its topics, Mermaid diagrams of that
 -- page's topics and the topics just before and after them.
 -- csci201's tools/course_connections.py writes such a file,
 -- topic-neighborhoods.json:
 --
 --   { "map": "<URL of the course's full topic map>",
 --     "title": "<the course's name>",
---     "pages": { "<absolute URL of a notes page>": "<Mermaid text>", ... } }
+--     "before": { "<absolute URL of a notes page>": "<Mermaid text>", ... },
+--     "after": { "<absolute URL of a notes page>": "<Mermaid text>", ... } }
+--
+-- A page missing from `before` or `after` gets no diagram there.
+-- A file with neither map but a `pages` map (its older form, one diagram
+-- holding both sides) puts that diagram under the title.
 --
 -- A site turns the filter on in its metadata:
 --
@@ -147,6 +154,20 @@ local function add_mermaid()
   return true
 end
 
+-- A box holding an introductory sentence and one diagram.
+local function box(sentence, diagram, map)
+  local intro = pandoc.Para({ pandoc.Str(sentence) })
+  if map then
+    intro.content:extend({
+      pandoc.Space(), pandoc.Str("See the"), pandoc.Space(),
+      pandoc.Link({ pandoc.Str("full topic map") }, map), pandoc.Str("."),
+    })
+  end
+  local figure = pandoc.RawBlock("html",
+    '<pre class="mermaid mermaid-js">' .. escape(diagram) .. "</pre>")
+  return pandoc.Div({ intro, figure }, pandoc.Attr("", { "topic-neighborhood" }))
+end
+
 function Pandoc(doc)
   if not quarto.doc.is_format("html") or quarto.doc.is_format("revealjs") then return nil end
   local meta = doc.meta["topic-neighborhoods"]
@@ -156,24 +177,28 @@ function Pandoc(doc)
   local here = page_url()
   if not here then return nil end
   local data = neighborhoods(url, max_age)
-  local diagram = data and data.pages[here]
-  if not diagram or not add_mermaid() then return nil end
+  if not data then return nil end
   local course = data.title or "the course"
-  local intro = pandoc.Para({
-    pandoc.Str("How this page connects to the rest of " .. course .. ":"),
-    pandoc.Space(),
-    pandoc.Str("its topics are in bold, with the topics just before and after them."),
-    pandoc.Space(),
-  })
-  if data.map then
-    intro.content:extend({
-      pandoc.Str("See the"), pandoc.Space(),
-      pandoc.Link({ pandoc.Str("full topic map") }, data.map), pandoc.Str("."),
-    })
+  local split = data.before or data.after
+  local before, after
+  if split then
+    before = data.before and data.before[here]
+    after = data.after and data.after[here]
+  else
+    before = data.pages and data.pages[here]
   end
-  local figure = pandoc.RawBlock("html",
-    '<pre class="mermaid mermaid-js">' .. escape(diagram) .. "</pre>")
-  local box = pandoc.Div({ intro, figure }, pandoc.Attr("", { "topic-neighborhood" }))
-  doc.blocks:insert(1, box)
+  if not (before or after) or not add_mermaid() then return nil end
+  if before then
+    local sentence = split
+      and ("What this page builds on in " .. course
+        .. ": arrows lead from earlier topics to this page's topics, in bold.")
+      or ("How this page connects to the rest of " .. course
+        .. ": its topics are in bold, with the topics just before and after them.")
+    doc.blocks:insert(1, box(sentence, before, data.map))
+  end
+  if after then
+    doc.blocks:insert(box("What builds on this page in " .. course
+      .. ": arrows lead from this page's topics, in bold, to later topics.", after, data.map))
+  end
   return doc
 end

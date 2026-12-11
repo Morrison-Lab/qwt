@@ -36,7 +36,9 @@ Authoritative style guides:
   The index also records each cross-referenceable id's number and title, each page's title and the site's title, for `cross-site-xrefs.lua`
 - `cross-site-xrefs.lua` --- filter that turns `@mcs:def-function`, a label on another lab notes site, into a link to the page of that site that holds it, labeled "Definition 1 in Functions (Math for Computer Science)";
   it fetches that site's `anchor-index.json` at render time and caches it in `.quarto/cross-site-xrefs/`
-- `topic-neighborhoods.lua` --- filter that puts a "how this page connects" Mermaid diagram at the top of each page a course's topic map names, from a JSON file the course site publishes
+- `topic-neighborhoods.lua` --- filter that puts "how this page connects" Mermaid diagrams on each page a course's topic map names,
+  from a JSON file the course site publishes:
+  the topics the page builds on under its title, and the topics that build on it at its end
   (for CSCI 201, `https://morrison-lab.github.io/csci201/topic-neighborhoods.json`, written by csci201's `tools/course_connections.py`);
   a site turns it on by listing it under `filters:` and setting `topic-neighborhoods: url:` in its metadata.
   qwt ships it but does not turn it on;
