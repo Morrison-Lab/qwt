@@ -91,7 +91,9 @@ local function neighborhoods(url, max_age)
     return nil
   end
   local ok, data = pcall(quarto.json.decode, text)
-  if not ok or type(data) ~= "table" or type(data.pages) ~= "table" then
+  local function is_map(m) return type(m) == "table" end
+  if not ok or type(data) ~= "table"
+      or not (is_map(data.pages) or is_map(data.before) or is_map(data.after)) then
     warn(url .. " is not a topic-neighborhoods file; no diagram added")
     return nil
   end
