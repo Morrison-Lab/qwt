@@ -19,6 +19,7 @@
 --   cross-site-xrefs:
 --     url: "https://example.org/{site}/"   # {site} is replaced by the prefix
 --     max-age: 3600                        # seconds a fetched index is reused
+--     fallback-sites: [mcs, dsc]           # sites searched for a moved id
 --
 -- Each index is cached in `.quarto/cross-site-xrefs/`, so a render fetches a
 -- site once, not once per page.
@@ -28,8 +29,16 @@
 --   with a warning.
 -- - With no network, a cached index of any age is used; with none cached, the
 --   reference is left alone and a warning names the site.
--- - An id the site's index lacks is left as an unresolved reference
---   (citeproc prints "mcs:def-x?"), with a warning.
+-- - An id the site's index lacks is looked up on the `fallback-sites`. When
+--   exactly one of them holds it, the id moved there: the reference links to
+--   that site, with a warning that names the prefix to write instead. When
+--   none or several hold it, a citation `@mcs:def-x` is left as an unresolved
+--   reference (citeproc prints "mcs:def-x?"), and a link
+--   `[text](@mcs:def-x)` points at the named site's page for the id, where
+--   anchor-landing.html can follow it; either way a warning names the case.
+-- - An id that no site holds, such as a typo, fetches the index of every
+--   fallback site once per render (then the cache holds them), so a render
+--   with no network may warn once for each fallback site it cannot reach.
 
 local NBSP = utf8.char(160)
 
@@ -43,7 +52,14 @@ local LABELS = {
 local URL = "https://morrison-lab.github.io/{site}/"
 local MAX_AGE = 3600
 
+-- The lab sites searched for an id that the named site lacks.
+local FALLBACK_SITES = {
+  "mcs", "dsc", "ifp", "acc", "mds", "lads", "vcods", "pds", "sds", "lds",
+  "rme", "ids", "csci201",
+}
+
 local url_template = URL
+local fallback_sites = FALLBACK_SITES
 local max_age = MAX_AGE
 local cache_dir = nil
 local sites = {} -- prefix -> decoded index, or false when the prefix is no site
@@ -174,6 +190,23 @@ local function split(key)
   return key:match("^(%l[%l%d]*):(%a+%-.+)$")
 end
 
+-- The other sites that hold `id`, each as { site, index, x }.
+local function holders(site, id)
+  local found = {}
+  for _, other in ipairs(fallback_sites) do
+    if other ~= site then
+      local index = site_index(other)
+      local x = index and lookup(index, id)
+      if x then table.insert(found, { site = other, index = index, x = x }) end
+    end
+  end
+  return found
+end
+
+-- The index, the target and the site that holds `id`. When `site` lacks the
+-- id and exactly one other lab site holds it (the id moved there), link to
+-- that site and warn, so the source can be corrected; when several hold it,
+-- the id is ambiguous and stays unresolved.
 local function resolve(site, id)
   local index = site_index(site)
   if not index then
@@ -182,11 +215,23 @@ local function resolve(site, id)
     return nil
   end
   local x = lookup(index, id)
-  if not x then
-    warn(site .. " has no #" .. id .. " in its anchor index")
-    return index, nil
+  if x then return index, x, site end
+  local found = holders(site, id)
+  if #found == 1 then
+    local f = found[1]
+    warn(site .. " has no #" .. id .. "; linking to " .. f.site
+      .. ", the one other site that holds it. Write @" .. f.site .. ":" .. id)
+    return f.index, f.x, f.site
   end
-  return index, x
+  if #found > 1 then
+    local names = {}
+    for _, f in ipairs(found) do table.insert(names, f.site) end
+    warn(site .. " has no #" .. id .. ", and " .. table.concat(names, ", ")
+      .. " each hold it, so @" .. site .. ":" .. id .. " is left unresolved")
+  else
+    warn(site .. " has no #" .. id .. " in its anchor index")
+  end
+  return index, nil, site
 end
 
 local function cite(el)
@@ -197,9 +242,9 @@ local function cite(el)
     local site, id = nil, nil
     if not bibkeys[c.id] then site, id = split(c.id) end
     if site then
-      local index, x = resolve(site, id)
+      local index, x, holder = resolve(site, id)
       if x then
-        targets[i] = { index = index, x = x, id = id, site = site }
+        targets[i] = { index = index, x = x, id = id, site = holder }
         any = true
       end
     end
@@ -246,11 +291,11 @@ local function link(el)
   if not key then return nil end
   local site, id = split(key)
   if not site then return nil end
-  local index, x = resolve(site, id)
+  local index, x, holder = resolve(site, id)
   if not index then return nil end
   -- An unknown id still points at the site, whose anchor-landing.html
   -- sends the reader on if the id turns up on some page later.
-  el.target = site_url(site) .. (x and x.page or "") .. "#" .. id
+  el.target = site_url(holder) .. (x and x.page or "") .. "#" .. id
   el.classes:insert("cross-site-xref")
   return el
 end
@@ -261,6 +306,18 @@ function Pandoc(doc)
     if meta.url then url_template = pandoc.utils.stringify(meta.url) end
     if meta["max-age"] then
       max_age = tonumber(pandoc.utils.stringify(meta["max-age"])) or MAX_AGE
+    end
+    local list = meta["fallback-sites"]
+    if list ~= nil then
+      fallback_sites = {}
+      -- A YAML list gives a List; a scalar such as `mcs, dsc` gives inlines,
+      -- so split its text on commas and spaces.
+      local items = pandoc.utils.type(list) == "List" and list or { list }
+      for _, s in ipairs(items) do
+        for name in pandoc.utils.stringify(s):gmatch("[^,%s]+") do
+          table.insert(fallback_sites, name)
+        end
+      end
     end
   end
   local root = quarto.project.directory
