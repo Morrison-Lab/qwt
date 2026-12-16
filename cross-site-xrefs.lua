@@ -32,8 +32,13 @@
 -- - An id the site's index lacks is looked up on the `fallback-sites`. When
 --   exactly one of them holds it, the id moved there: the reference links to
 --   that site, with a warning that names the prefix to write instead. When
---   none or several hold it, it is left as an unresolved reference
---   (citeproc prints "mcs:def-x?"), with a warning.
+--   none or several hold it, a citation `@mcs:def-x` is left as an unresolved
+--   reference (citeproc prints "mcs:def-x?"), and a link
+--   `[text](@mcs:def-x)` points at the named site's page for the id, where
+--   anchor-landing.html can follow it; either way a warning names the case.
+-- - An id that no site holds, such as a typo, fetches the index of every
+--   fallback site once per render (then the cache holds them), so a render
+--   with no network may warn once for each fallback site it cannot reach.
 
 local NBSP = utf8.char(160)
 
@@ -303,10 +308,15 @@ function Pandoc(doc)
       max_age = tonumber(pandoc.utils.stringify(meta["max-age"])) or MAX_AGE
     end
     local list = meta["fallback-sites"]
-    if type(list) == "table" then
+    if list ~= nil then
       fallback_sites = {}
-      for _, s in ipairs(list) do
-        table.insert(fallback_sites, pandoc.utils.stringify(s))
+      -- A YAML list gives a List; a scalar such as `mcs, dsc` gives inlines,
+      -- so split its text on commas and spaces.
+      local items = pandoc.utils.type(list) == "List" and list or { list }
+      for _, s in ipairs(items) do
+        for name in pandoc.utils.stringify(s):gmatch("[^,%s]+") do
+          table.insert(fallback_sites, name)
+        end
       end
     end
   end
