@@ -1,0 +1,101 @@
+<style>
+.div-edit-link {
+  margin-left: 0.35em;
+  font-size: 0.8em;
+  opacity: 0.35;
+  text-decoration: none;
+}
+.div-edit-link:hover,
+.div-edit-link:focus,
+[data-source-file]:hover .div-edit-link {
+  opacity: 1;
+}
+.div-edit-link-float {
+  float: right;
+}
+@media print {
+  .div-edit-link {
+    display: none;
+  }
+}
+</style>
+<script>
+// Gives each div that div-edit-links.lua mapped to a subfile a pencil link that opens the div's subfile in the forge editor (qwt#254). The URL is
+// the page's own "Edit this page" link with the page's path swapped for the
+// subfile's, so it follows the site's repo-url, repo-branch and repo-subdir.
+// The link goes in the div's own title when it has one, and floats right
+// otherwise.
+(() => {
+  const pageConfig = document.getElementById("div-edit-links-page");
+  if (!pageConfig) {
+    return;
+  }
+  const config = JSON.parse(pageConfig.textContent);
+  const page = config.page;
+
+  // Mark each div the filter found with its subfile.
+  for (const [id, file] of Object.entries(config.files || {})) {
+    const div = document.getElementById(id);
+    if (div) {
+      div.dataset.sourceFile = file;
+    }
+  }
+
+  // The edit URL with the page's path cut off, or null when the page has no
+  // edit link (a site without repo-actions: [edit]).
+  const editPrefix = () => {
+    for (const link of document.querySelectorAll("a.toc-action[href]")) {
+      const href = link.getAttribute("href");
+      if (href.includes("/edit/") && href.endsWith("/" + page)) {
+        return href.slice(0, href.length - page.length);
+      }
+    }
+    return null;
+  };
+
+  const titleSelector = [
+    ".theorem-title",
+    ".proof-title",
+    ".callout-title-container",
+  ].join(", ");
+
+  // The div's own title: the first title whose nearest [data-source-file]
+  // ancestor is this div, so a nested div's title is never used.
+  const ownTitle = (div) =>
+    Array.from(div.querySelectorAll(titleSelector)).find(
+      (title) => title.closest("[data-source-file]") === div
+    ) || null;
+
+  const addEditLinks = () => {
+    const prefix = editPrefix();
+    if (!prefix) {
+      return;
+    }
+    for (const div of document.querySelectorAll("[data-source-file]")) {
+      if (div.dataset.editLinkAdded) {
+        continue;
+      }
+      div.dataset.editLinkAdded = "true";
+      const link = document.createElement("a");
+      link.className = "div-edit-link no-external";
+      link.href = prefix + div.dataset.sourceFile;
+      link.title = "Edit this on GitHub";
+      link.setAttribute("aria-label", "Edit this on GitHub");
+      link.innerHTML = '<i class="bi bi-pencil-square" aria-hidden="true"></i>';
+      const title = ownTitle(div);
+      if (title) {
+        title.append(link);
+      } else {
+        link.classList.add("div-edit-link-float");
+        div.prepend(link);
+      }
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", addEditLinks);
+  } else {
+    addEditLinks();
+  }
+})();
+</script>

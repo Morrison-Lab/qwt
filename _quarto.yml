@@ -26,6 +26,10 @@ filters:
   # `cross-page-refs: fallbacks: [...]` (see the filter's header).
   - cross-page-refs.lua
   - div-anchors
+  # Gives each div that lives in its own subfile an edit link that opens that
+  # subfile on GitHub. It runs at pre-ast, before Quarto hides theorem ids.
+  - at: pre-ast
+    path: div-edit-links.lua
   - slidebreak
   - equation-anchors
   - code-language-labels
