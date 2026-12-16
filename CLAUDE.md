@@ -48,6 +48,10 @@ Authoritative style guides:
 - `label-first.lua` --- PDF-only post-render filter that moves each remark's and solution's `\label` to just after its title, so a callout box split across pages cannot drop it (the same file as in `Morrison-Lab/mcs`)
 - `cross-page-refs.lua` --- filter that turns `@def-foo`, cited on one page and defined on another page of the site, into a link to that page, which Quarto's own cross-references cannot do across website pages;
   a site that includes subfiles from another lab site's submodule lists those submodules under `cross-page-refs: fallbacks:` (the same file as in `Morrison-Lab/dsc` and `Morrison-Lab/fp`)
+- `div-edit-links.lua`, `div-edit-links.html` --- HTML only: a filter, listed at `pre-ast`, that gives each div living in its own subfile (`_*.qmd`) a pencil link opening that subfile in GitHub's editor, as [qwt#254](https://github.com/Morrison-Lab/qwt/issues/254) asked.
+  It maps each id to the subfile whose first div fence holds it, so it relies on one div per subfile;
+  the script beside it builds each URL from the page's "Edit this page" link, so a site needs `repo-actions: [edit]`.
+  An id two subfiles define, or a subfile in a submodule, gets no link, and `div-edit-links: false` turns a page's links off
 - `tabset-code-in-tabs.html` --- HTML and revealjs include (`include-after-body`) that moves each folded code cell into the language tab it belongs to, since Quarto hoists a cross-referenced figure's code fold out of its tabset (the same file as in `Morrison-Lab/mds`)
 - `styles.css` --- website styling; `styles-reveal.scss`, `qwt-reveal-toggle.html` (the same four-theme dropdown for slides), and the `revealjs-*.lua` filters drive the reveal.js slide output
 - `assets/`, `images/` --- static image and asset files (site pages, docs, CI/PR screenshots)
