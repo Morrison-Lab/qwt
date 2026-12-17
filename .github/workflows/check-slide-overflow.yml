@@ -1,0 +1,30 @@
+# Part of the PR-preview family, delegated to the reusable workflow in
+# Morrison-Lab/gha. Triggered when the build workflow finishes, it downloads the
+# build artifact, measures every slide of every reveal.js deck in a headless
+# browser, and comments on the pull request with the slides that newly run past
+# the bottom of the screen. A `scrollable: true` deck lets such a slide scroll,
+# so the build never shows it (psw's "Structure slides for the reader" rule
+# asks for one screen per slide).
+#
+# NOTE: the `workflows:` value below MUST match the `name:` of the build
+# workflow (preview.yml). `workflow_run` triggers only fire when this file
+# lives on the default branch.
+name: Check Slide Overflow
+
+# `workflow_run` is deliberate, as in check-equation-renders.yml: the build runs
+# in the (possibly fork) PR context with no secrets, and this check runs in the
+# base-repo context on its artifact.
+on:  # zizmor: ignore[dangerous-triggers] -- build and check are split on purpose; see header
+  workflow_run:
+    workflows: ["Quarto Preview Build"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  check:
+    permissions:
+      contents: read
+      actions: read  # download the build artifact
+      pull-requests: write  # comment the findings
+    uses: Morrison-Lab/gha/.github/workflows/check-slide-overflow.yml@v3

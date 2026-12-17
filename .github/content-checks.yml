@@ -1,0 +1,38 @@
+# Settings for gha's content-checks.yml, which runs every bundled diff-scoped
+# content check in one job (gha#1848; reference page:
+# https://morrison-lab.github.io/gha/reference/content-checks.html).
+# The checks this repository already runs through its own caller workflows
+# are off here, so none runs twice; the bundle runs the rest, and any check
+# gha adds later, with no change to this repository (gha#2440).
+defaults:
+  # `**`, not `*`: gha's matcher stops a single `*` at a `/`.
+  paths-ignore: '_extensions/**,**/outtakes/**,latex-macros/**'
+checks:
+  check-avoided-words: false
+  # check-ball-neighborhoods, check-geometric-figures and check-gradient-lhs
+  # are off, as check-lab-content.yml leaves them out: they are tied to
+  # subject matter these notes do not teach.
+  check-ball-neighborhoods: false
+  check-citation-authors: false
+  check-def-commentary: false
+  check-definite-antecedents: false
+  check-div-ids: false
+  check-double-inequalities: false
+  check-equation-labels: false
+  check-fform-paren: false
+  check-geometric-figures: false
+  check-gradient-lhs: false
+  check-heading-siblings: false
+  check-index-parens: false
+  check-local-macros: false
+  check-lone-subfloats: false
+  check-merge-drops: false
+  check-new-line-breaks: false
+  check-number-sets: false
+  check-precedence-parens: false
+  check-result-titles: false
+  check-self-credits: false
+  check-submodule-includes: false
+  check-swallowed-citations: false
+  check-tautological-equations: false
+  check-title-references: false
