@@ -41,11 +41,12 @@ Authoritative style guides:
     it fetches that site's `anchor-index.json` at render time and caches it in `.quarto/cross-site-xrefs/`.
     When the named site lacks the id and exactly one site in its `fallback-sites` list holds it, it links there and warns with the prefix to write instead;
     when several hold it, the id is ambiguous: a citation stays unresolved, and a `[text](@site:id)` link points at the named site
-  - `cross-page-refs.lua` turns `@def-foo`, cited on one page and defined on another page of the site, into a link to that page, which Quarto's own cross-references cannot do across website pages;
+  - `cross-page-refs.lua` turns `@def-foo` into a link to the page of this site that defines it, which Quarto's own cross-references cannot do across website pages;
     a site that includes subfiles from another lab site's submodule lists those submodules under `cross-page-refs: fallbacks:`
-  - `a11y.lua` (with `a11y.css` and `a11y.js`) fixes accessibility problems in the rendered HTML ([csci201#203](https://github.com/Morrison-Lab/csci201/issues/203))
+  - `a11y.lua` (with `a11y.css` and `a11y.js`) fixes [the accessibility problems of the rendered HTML that csci201#203 lists](https://github.com/Morrison-Lab/csci201/issues/203)
 
-  `label-first.lua`, listed by path at `post-render` under the PDF format, moves each remark's and solution's `\label` to just after its title, so a callout box split across pages cannot drop it
+  The PDF format lists `label-first.lua` by path, at `post-render`.
+  It moves the `\label` of each remark or solution to just after its title, so a callout box split across pages cannot drop it
 - `topic-neighborhoods.lua` --- filter that puts "how this page connects" Mermaid diagrams on each page a course's topic map names,
   from a JSON file the course site publishes:
   the topics the page builds on under its title, and the topics that build on it at its end
