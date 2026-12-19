@@ -17,14 +17,15 @@ execute:
   freeze: auto
 
 filters:
-  # First, so the filters after it see @site:label references as the links they become.
-  - cross-site-xrefs.lua
-  # Then turns a cited id that another page of this site defines, such as
-  # @def-derivative cited from chapter 1, into a link, before Quarto's
-  # cross-reference filter marks it unresolved. A site that includes
+  # The lab's shared filters, from Morrison-Lab/qwx (update with
+  # `quarto update Morrison-Lab/qwx`, never by hand): cross-site-xrefs.lua
+  # turns @mcs:def-foo into a link to that site; cross-page-refs.lua turns a
+  # cited id that another page of this site defines into a link before
+  # Quarto's cross-reference filter marks it unresolved (a site that includes
   # subfiles from another lab site's submodule names those submodules in
-  # `cross-page-refs: fallbacks: [...]` (see the filter's header).
-  - cross-page-refs.lua
+  # `cross-page-refs: fallbacks: [...]`); a11y.lua fixes accessibility.
+  # First, so later filters see links, not citations.
+  - Morrison-Lab/qwx
   - div-anchors
   # Gives each div that lives in its own subfile an edit link that opens that
   # subfile on GitHub. It runs at pre-ast, before Quarto hides theorem ids.
@@ -41,7 +42,7 @@ format:
     filters:
       # Keeps each remark's and solution's \label with its title, so a
       # callout box split across pages cannot drop it (see the filter).
-      - path: label-first.lua
+      - path: _extensions/Morrison-Lab/qwx/label-first.lua
         at: post-render
       - Morrison-Lab/callouty-theorem
       # Listed by path: see tools/install-extensions.py.
