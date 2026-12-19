@@ -23,7 +23,7 @@ description: "Use when editing Quarto pages, chapters, slides, handouts, or narr
 - To reference a label on another of the lab's notes sites, write the site's
   name, a colon and the label: `@mcs:def-function`, or
   `[function](@mcs:def-function)` to link your own text.
-  `cross-site-xrefs.lua` turns it into a link to the page that holds the label.
+  The `Morrison-Lab/qwx` extension's `cross-site-xrefs.lua` turns it into a link to the page that holds the label.
 - Treat files under `_extensions/` as vendored third-party code: read them for
   context if needed, but do not reformat or edit them as part of a content
   change.

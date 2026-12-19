@@ -62,6 +62,31 @@ local function read_file(file)
   return text
 end
 
+-- The `output-file` a page names for its HTML output in its front matter: a
+-- top-level key, or the one under `format: html:`. One under `pdf:` or any
+-- other format does not rename the HTML page.
+local function html_output_file(front)
+  local section, format_name, format_indent
+  for line in front:gmatch("[^\n]+") do
+    local indent = #line:match("^ *")
+    local key, value = line:match("^%s*([%w%-]+):%s*(.-)%s*$")
+    if key then
+      if indent == 0 then
+        section, format_name = key, nil
+        if key == "output-file" and value ~= "" then
+          return (value:gsub("^[\"']", ""):gsub("[\"']$", ""))
+        end
+      elseif section == "format" and (format_name == nil or indent <= format_indent) then
+        format_name, format_indent = key, indent
+      elseif section == "format" and format_name == "html" and key == "output-file"
+        and value ~= "" then
+        return (value:gsub("^[\"']", ""):gsub("[\"']$", ""))
+      end
+    end
+  end
+  return nil
+end
+
 local function exists(file)
   local f = io.open(file, "r")
   if f then
@@ -95,7 +120,20 @@ local function scan(file, page, found, seen, page_dir, site_root)
   for line in (text .. "\n"):gmatch("(.-)\n") do
     table.insert(lines, line)
   end
+  -- A div in a fenced code block is an example of Markdown, not a definition.
+  local fence
   for i, line in ipairs(lines) do
+    local mark = line:match("^%s*(```+)") or line:match("^%s*(~~~+)")
+    if fence then
+      if mark and mark:sub(1, 1) == fence:sub(1, 1) and #mark >= #fence
+        and line:match("^%s*[`~]+%s*$") then
+        fence = nil
+      end
+      goto continue
+    elseif mark then
+      fence = mark
+      goto continue
+    end
     local include = line:match("{{<%s*include%s+(%S+)%s*>}}")
     -- The math macros define no ids, and mds's own copy is a nested
     -- submodule that a non-recursive checkout leaves empty.
@@ -128,16 +166,20 @@ local function scan(file, page, found, seen, page_dir, site_root)
     if id and not found[id] then
       found[id] = title or ""
     end
+    ::continue::
   end
 end
 
--- The pages the website config excludes from the render, such as
+-- The pages the project or website config excludes from the render, such as
 -- `- "!references.qmd"`; an id on one of them has no page to link to.
 local function excluded_pages(root)
   local out = {}
-  local text = read_file(path.join({ root, "_quarto-website.yml" })) or ""
-  for name in text:gmatch("\n%s*%-%s*[\"']?!([^\"'%s]+%.qmd)") do
-    out[name] = true
+  for _, config in ipairs({ "_quarto.yml", "_quarto-website.yml" }) do
+    local text = read_file(path.join({ root, config })) or ""
+    -- A block list entry (`- "!x.qmd"`) or an item of a flow list (`["*.qmd", "!x.qmd"]`).
+    for name in text:gmatch("[%-%[,]%s*[\"']?!([^\"'%s,%]]+%.qmd)") do
+      out[name] = true
+    end
   end
   return out
 end
@@ -158,10 +200,14 @@ local function build_index(root, dirs)
       local page = dir == "" and name or (dir .. "/" .. name)
       if name:match("%.qmd$") and not name:match("^_") and not skip[page] then
         local found = {}
-        scan(path.normalize(path.join({ root, page })), page, found, {}, nil, root)
+        local file = path.normalize(path.join({ root, page }))
+        scan(file, page, found, {}, nil, root)
+        -- A page may name its own output file in its front matter.
+        local front = (read_file(file) or ""):match("^%-%-%-\n(.-)\n%-%-%-")
+        local out = front and html_output_file(front)
         for id, title in pairs(found) do
           index[id] = index[id] or {}
-          table.insert(index[id], { page = page, title = title })
+          table.insert(index[id], { page = page, title = title, out = out })
         end
       end
     end
@@ -191,8 +237,9 @@ function Pandoc(doc)
   end
   root = path.normalize(root)
   -- Pages are named with "/" in links, whatever the platform.
+  local separator = path.separator:gsub("%p", "%%%0")
   local current = path.make_relative(path.normalize(input), root)
-    :gsub(path.separator, "/")
+    :gsub(separator, "/")
   local index = build_index(root, PAGE_DIRS)
   -- The lab sites this one includes subfiles from, each a submodule of
   -- this repository, in the order they are tried. A submodule that is not
@@ -307,7 +354,10 @@ function Pandoc(doc)
         entry = p
       end
     end
-    return base .. entry.page:gsub("%.qmd$", ".html") .. "#" .. id, entry
+    local target = entry.out
+      and (entry.page:match("^(.*/)") or "") .. entry.out
+      or entry.page:gsub("%.qmd$", ".html")
+    return base .. target .. "#" .. id, entry
   end
 
   -- A citation of another site is followed only for the div types the scan
@@ -326,11 +376,20 @@ function Pandoc(doc)
     return false
   end
 
+  -- A key the bibliography holds is a citation, whatever its shape.
+  local bibkeys = {}
+  local ok, refs = pcall(pandoc.utils.references, doc)
+  if ok and refs then
+    for _, ref in ipairs(refs) do
+      bibkeys[ref.id] = true
+    end
+  end
+
   return doc:walk({
     Cite = function(cite)
       local away = {}
       for _, c in ipairs(cite.citations) do
-        if (index[c.id] or in_fallback(c.id)) and not on_this_page(c.id) then
+        if not bibkeys[c.id] and (index[c.id] or in_fallback(c.id)) and not on_this_page(c.id) then
           table.insert(away, c.id)
         end
       end
