@@ -12,9 +12,15 @@
 --   { "map": "<URL of the course's full topic map>",
 --     "title": "<the course's name>",
 --     "before": { "<absolute URL of a notes page>": "<Mermaid text>", ... },
---     "after": { "<absolute URL of a notes page>": "<Mermaid text>", ... } }
+--     "after": { "<absolute URL of a notes page>": "<Mermaid text>", ... },
+--     "key": { "before": { "<page URL>": "<key sentences>", ... },
+--              "after": { "<page URL>": "<key sentences>", ... } } }
 --
 -- A page missing from `before` or `after` gets no diagram there.
+-- `key` is optional: the sentences that say what a diagram's arrows and
+-- colors mean, printed after the box's own sentence, since a figure whose
+-- styles carry meaning needs its key beside it (psw, "Key every style a
+-- figure uses"; csci201#252).
 -- A file with neither map but a `pages` map (its older form, one diagram
 -- holding both sides) puts that diagram under the title.
 --
@@ -156,9 +162,13 @@ local function add_mermaid()
   return true
 end
 
--- A box holding an introductory sentence and one diagram.
-local function box(sentence, diagram, map)
+-- A box holding an introductory sentence, the diagram's key (what its
+-- arrows, colors and bold boxes mean, when the JSON gives one), and the diagram.
+local function box(sentence, diagram, map, key)
   local intro = pandoc.Para({ pandoc.Str(sentence) })
+  if type(key) == "string" and key ~= "" then
+    intro.content:extend({ pandoc.Space(), pandoc.Str(key) })
+  end
   if map then
     intro.content:extend({
       pandoc.Space(), pandoc.Str("See the"), pandoc.Space(),
@@ -203,17 +213,23 @@ function Pandoc(doc)
     before = data.pages and data.pages[here]
   end
   if not (before or after) or not add_mermaid() then return nil end
+  -- `key` maps each side to page URLs, like `before` and `after`;
+  -- an older JSON has no `key`, and its boxes keep only their sentence.
+  local keys = is_map(data.key) and data.key or {}
+  local function key_for(side)
+    return is_map(keys[side]) and keys[side][here] or nil
+  end
   if before then
     local sentence = split
       and ("What this page builds on in " .. course
         .. ": arrows lead from earlier topics to this page's topics, in bold.")
       or ("How this page connects to the rest of " .. course
         .. ": its topics are in bold, with the topics just before and after them.")
-    doc.blocks:insert(1, box(sentence, before, data.map))
+    doc.blocks:insert(1, box(sentence, before, data.map, key_for("before")))
   end
   if after then
     doc.blocks:insert(end_position(doc.blocks), box("What builds on this page in " .. course
-      .. ": arrows lead from this page's topics, in bold, to later topics.", after, data.map))
+      .. ": arrows lead from this page's topics, in bold, to later topics.", after, data.map, key_for("after")))
   end
   return doc
 end
