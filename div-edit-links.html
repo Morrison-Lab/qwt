@@ -7,7 +7,8 @@
 }
 .div-edit-link:hover,
 .div-edit-link:focus,
-[data-source-file]:hover .div-edit-link {
+[data-source-file]:hover .div-edit-link,
+.callout-header:hover .div-edit-link {
   opacity: 1;
 }
 .div-edit-link-float {
@@ -23,7 +24,8 @@
 // Gives each div that div-edit-links.lua mapped to a subfile a pencil link that opens the div's subfile in the forge editor (qwt#254). The URL is
 // the page's own "Edit this page" link with the page's path swapped for the
 // subfile's, so it follows the site's repo-url, repo-branch and repo-subdir.
-// The link goes in the div's own title when it has one, and floats right
+// The link goes in the header of the collapsed callout that hides the div
+// (a solution), else in the div's own title when it has one, and floats right
 // otherwise.
 (() => {
   const pageConfig = document.getElementById("div-edit-links-page");
@@ -66,6 +68,25 @@
       (title) => title.closest("[data-source-file]") === div
     ) || null;
 
+  // The header title of the collapsible callout that hides the div, or null.
+  // A solution renders inside a collapsed callout, so its own title is hidden
+  // until the reader opens it; the header's title is always visible.
+  const collapsedHeaderTitle = (div) => {
+    // The nearest collapsed body above the div, unless another mapped div sits
+    // between them (that div owns the callout's header).
+    const parent = div.parentElement;
+    const body = parent && parent.closest(".callout-collapse, [data-source-file]");
+    if (!body || !body.matches(".callout-collapse")) {
+      return null;
+    }
+    const callout = body.closest(".callout");
+    if (!callout) {
+      return null;
+    }
+    const header = callout.querySelector(":scope > .callout-header");
+    return header ? header.querySelector(".callout-title-container") : null;
+  };
+
   const addEditLinks = () => {
     const prefix = editPrefix();
     if (!prefix) {
@@ -82,8 +103,14 @@
       link.title = "Edit this on GitHub";
       link.setAttribute("aria-label", "Edit this on GitHub");
       link.innerHTML = '<i class="bi bi-pencil-square" aria-hidden="true"></i>';
+      const headerTitle = collapsedHeaderTitle(div);
       const title = ownTitle(div);
-      if (title) {
+      if (headerTitle) {
+        // Follow the link without toggling the callout the header controls.
+        link.addEventListener("click", (event) => event.stopPropagation());
+        link.addEventListener("keydown", (event) => event.stopPropagation());
+        headerTitle.append(link);
+      } else if (title) {
         title.append(link);
       } else {
         link.classList.add("div-edit-link-float");
