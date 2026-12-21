@@ -20,8 +20,9 @@ Authoritative style guides:
   normal site build
 - `_quarto.yml`, `_quarto-website.yml` --- Quarto project + website config
 - `_extensions/` --- vendored Quarto extensions (including `code-language-labels`, which labels each code block with its language in HTML and revealjs output; vendored from [`d-morrison/code-language-labels`](https://github.com/d-morrison/code-language-labels))
-- `tools/install-extensions.py` --- `pre-render` step that fetches `coatless-quarto/custom-callout` at a pinned commit into `_extensions/`;
-  that extension publishes no license, so it is not vendored, and the formats list its filters by path
+- `tools/install-extensions.py`, `tools/install_extensions/` --- `pre-render` step that fetches `coatless-quarto/custom-callout` at a pinned commit into `_extensions/`;
+  that extension is under the AGPL 3.0, so it is not vendored (a committed copy would have to ship the license text), and the formats list its filters by path.
+  The sites made from qwt receive these files through their `sync-site-scaffolding.yml`, so this is the one copy to edit
 - `latex-macros/` --- git submodule for shortcode/macro definitions (see `.gitmodules`)
 - `R/`, `man/`, `DESCRIPTION`, `NAMESPACE` --- the project is also a small R package
 - `references.bib` --- BibTeX bibliography
