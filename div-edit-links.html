@@ -24,8 +24,8 @@
 // Gives each div that div-edit-links.lua mapped to a subfile a pencil link that opens the div's subfile in the forge editor (qwt#254). The URL is
 // the page's own "Edit this page" link with the page's path swapped for the
 // subfile's, so it follows the site's repo-url, repo-branch and repo-subdir.
-// The link goes in the header of the collapsed callout that hides the div
-// (a solution), else in the div's own title when it has one, and floats right
+// The link goes in the header of a collapsed callout that hides the div and
+// no other mapped div (a solution, for one), else in the div's own title when it has one, and floats right
 // otherwise.
 (() => {
   const pageConfig = document.getElementById("div-edit-links-page");
@@ -69,7 +69,7 @@
     ) || null;
 
   // The header title of the collapsible callout that hides the div, or null.
-  // A solution renders inside a collapsed callout, so its own title is hidden
+  // A solution, for one, renders inside a collapsed callout, so its own title is hidden
   // until the reader opens it; the header's title is always visible.
   const collapsedHeaderTitle = (div) => {
     // The nearest collapsed body above the div, unless another mapped div sits
@@ -79,8 +79,13 @@
     if (!body || !body.matches(".callout-collapse")) {
       return null;
     }
+    // Only when the div is the body's sole mapped div: several pencils in one
+    // header could not say which opens which subfile.
+    const siblings = Array.from(body.querySelectorAll("[data-source-file]")).filter(
+      (other) => other.parentElement.closest(".callout-collapse, [data-source-file]") === body
+    );
     const callout = body.closest(".callout");
-    if (!callout) {
+    if (!callout || siblings.length !== 1) {
       return null;
     }
     const header = callout.querySelector(":scope > .callout-header");
