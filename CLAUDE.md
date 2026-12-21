@@ -26,7 +26,7 @@ Authoritative style guides:
 - `tools/racket-engine.R`, `tools/racket-pieces.R`, `tools/racket-eval.rkt`, `chapters/_subfiles/_racket-setup.qmd` --- [the knitr engine that runs `{racket}` chunks](https://github.com/Morrison-Lab/mcs/issues/131).
   qwt ships it but no page here uses it.
   A page with racket chunks includes `_racket-setup.qmd` once, after the macros include
-  (the subfile sources `tools/racket-engine.R` and calls `register_racket_engine()`), and the site's `.lintr.R` registers the engine name, as mcs's does.
+  (the subfile sources `tools/racket-engine.R` and calls `register_racket_engine()` with the path to `tools/racket-eval.rkt` before its first racket chunk), and the site's `.lintr.R` registers the engine name, as mcs's does.
   mcs, ifp, and dsc receive these files through their `sync-site-scaffolding.yml`,
   so [this is the one copy to edit](https://github.com/Morrison-Lab/qwt/issues/257)
 - `latex-macros/` --- git submodule for shortcode/macro definitions (see `.gitmodules`)
