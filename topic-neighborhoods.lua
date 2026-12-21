@@ -163,7 +163,8 @@ local function add_mermaid()
 end
 
 -- A box holding an introductory sentence, the diagram's key (what its
--- arrows, colors and bold boxes mean, when the JSON gives one), and the diagram.
+-- arrow styles and box colors mean, when the JSON gives one; the sentence
+-- already says the page's topics are in bold), and the diagram.
 local function box(sentence, diagram, map, key)
   local intro = pandoc.Para({ pandoc.Str(sentence) })
   if type(key) == "string" and key ~= "" then
@@ -215,9 +216,9 @@ function Pandoc(doc)
   if not (before or after) or not add_mermaid() then return nil end
   -- `key` maps each side to page URLs, like `before` and `after`;
   -- an older JSON has no `key`, and its boxes keep only their sentence.
-  local keys = is_map(data.key) and data.key or {}
+  local keys = type(data.key) == "table" and data.key or {}
   local function key_for(side)
-    return is_map(keys[side]) and keys[side][here] or nil
+    return type(keys[side]) == "table" and keys[side][here] or nil
   end
   if before then
     local sentence = split
@@ -228,8 +229,10 @@ function Pandoc(doc)
     doc.blocks:insert(1, box(sentence, before, data.map, key_for("before")))
   end
   if after then
-    doc.blocks:insert(end_position(doc.blocks), box("What builds on this page in " .. course
-      .. ": arrows lead from this page's topics, in bold, to later topics.", after, data.map, key_for("after")))
+    local sentence = "What builds on this page in " .. course
+      .. ": arrows lead from this page's topics, in bold, to later topics."
+    doc.blocks:insert(end_position(doc.blocks),
+      box(sentence, after, data.map, key_for("after")))
   end
   return doc
 end
