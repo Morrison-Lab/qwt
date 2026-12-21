@@ -23,11 +23,11 @@ Authoritative style guides:
 - `tools/install-extensions.py`, `tools/install_extensions/` --- `pre-render` step that fetches `coatless-quarto/custom-callout` at a pinned commit into `_extensions/`;
   that extension is under the AGPL 3.0, so it is not vendored (a committed copy would have to ship the license text), and the formats list its filters by path.
   The sites made from qwt receive these files through their `sync-site-scaffolding.yml`, so this is the one copy to edit
-- `tools/racket-engine.R`, `tools/racket-pieces.R`, `tools/racket-eval.rkt`, `chapters/_subfiles/_racket-setup.qmd` --- the knitr engine that runs `{racket}` chunks ([mcs#131](https://github.com/Morrison-Lab/mcs/issues/131)).
+- `tools/racket-engine.R`, `tools/racket-pieces.R`, `tools/racket-eval.rkt`, `chapters/_subfiles/_racket-setup.qmd` --- [the knitr engine that runs `{racket}` chunks](https://github.com/Morrison-Lab/mcs/issues/131).
   qwt ships it but no page here uses it.
   A page with racket chunks includes `_racket-setup.qmd` once, after the macros include, and the site's `.lintr.R` registers the engine name, as mcs's does.
-  mcs, ifp and dsc receive these files through their `sync-site-scaffolding.yml`, so this is the one copy to edit
-  ([qwt#257](https://github.com/Morrison-Lab/qwt/issues/257))
+  mcs, ifp and dsc receive these files through their `sync-site-scaffolding.yml`,
+  so [this is the one copy to edit](https://github.com/Morrison-Lab/qwt/issues/257)
 - `latex-macros/` --- git submodule for shortcode/macro definitions (see `.gitmodules`)
 - `R/`, `man/`, `DESCRIPTION`, `NAMESPACE` --- the project is also a small R package
 - `references.bib` --- BibTeX bibliography
