@@ -3,6 +3,11 @@ profile:
 
 bibliography: references.bib
 
+# Numbered citations, as in lds: `[@key]` prints "[1]" and an in-text
+# `@key` prints "Author [1]". The style and its filter are shared through
+# the latex-macros submodule (Morrison-Lab/macros, citations/README.md).
+csl: latex-macros/citations/numeric-author.csl
+
 editor_options:
   chunk_output_type: console
 
@@ -36,6 +41,9 @@ filters:
   - code-language-labels
   - revealjs-level1-slide-breaks.lua
   - revealjs-html-links.lua
+  # Prints a bracketed citation as its number alone (see `csl:` above);
+  # Quarto runs it before citeproc.
+  - latex-macros/citations/numeric-citations.lua
 
 format:
   pdf:
