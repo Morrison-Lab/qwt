@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# check-one-function-per-file: allow-multiple
+# Sites vendor this post-render step as one file through sync-site-scaffolding.yml,
+# and Quarto runs it by path, so it cannot be split into a package of modules.
 """Write anchor-index.json: which page of the rendered site holds each id.
 
 anchor-landing.html reads it when a reader arrives at a page whose `#id` the page
@@ -32,7 +35,9 @@ reference such as `@mcs:def-function` on another site into a link labeled
 id Quarto can cross-reference (`def-`, `fig-`, `sec-`, `eq-` and the rest),
 with its number and title as this site rendered them.  An id that several pages
 hold, such as a definition a later page repeats, gets the page that comes first
-in the sidebar.
+in the sidebar.  An old id that a div still answers to, which qwx's
+cross-page-refs.lua marks with `<span id="old" data-alias-of="new">`, gets
+the entry of the div it names, so `@mcs:old` keeps resolving after a rename.
 
 Shared site scaffolding: the canonical copy is in Morrison-Lab/qwt.  The sites
 built on it vendor it, with anchor-landing.html, through their
@@ -99,6 +104,7 @@ class Ids(HTMLParser):
         self.deck = False
         self.labels = {}  # id -> the text that labels it
         self.numbers = {}  # sec- id -> its data-number
+        self.aliases = {}  # old id -> the id of the div it names
         self.sidebar = []  # hrefs of the sidebar's links, in order
         self.title = None  # the text of <h1 class="title">
         self.doc_title = ""  # the text of <title>
@@ -112,6 +118,12 @@ class Ids(HTMLParser):
         name = a.get("id")
         if name:
             self.ids.add(name)
+        # qwx's cross-page-refs.lua marks an old id a div still answers to
+        # with an empty <span id="old" data-alias-of="new">.
+        # It labels nothing, so it opens no pending label below.
+        alias = bool(name and a.get("data-alias-of"))
+        if alias:
+            self.aliases[name] = a["data-alias-of"]
         if tag == "div" and "reveal" in classes:
             self.deck = True
         if tag == "a" and "sidebar-link" in classes and a.get("href"):
@@ -126,7 +138,7 @@ class Ids(HTMLParser):
                 self._capture[1] += 1
             return
         # A caption's own id, `fig-x-caption-<uuid>`, is positional, not a target.
-        kind = name and not POSITIONAL.match(name) and xref_kind(name)
+        kind = name and not alias and not POSITIONAL.match(name) and xref_kind(name)
         if kind == "eq":
             self._capture = [tag, 0, name, []]
         elif kind == "sec" and tag == "section":
@@ -254,6 +266,11 @@ def build(site):
         if xref_kind(name):
             page = min(pages, key=lambda p: (rank.get(p, len(rank)), p))
             xrefs[name] = xref_entry(name, page, parsers[page])
+    # An alias cites its div: the same page, number and title.
+    for rel, parser in sorted(parsers.items()):
+        for alias, target in sorted(parser.aliases.items()):
+            if target in xrefs and xrefs[target]["page"] == rel:
+                xrefs[alias] = dict(xrefs[target])
 
     titles = {}
     suffixes = {}
