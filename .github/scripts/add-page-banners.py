@@ -30,6 +30,11 @@ from pathlib import Path
 # Written before the banners, so a re-run over its own output adds nothing.
 BANNER_MARKER = "<!-- qwt-page-banners -->"
 
+# The banners keep a light background in every theme, so their text needs its own
+# dark color: the dark theme's light text is hard to read on them (mcs#497).
+TEXT_STYLE = "color: #212529;"
+LINK_STYLE = "color: #0b4f9e;"
+
 
 def fail(message):
     print(f"::error::{message}", file=sys.stderr)
@@ -72,15 +77,15 @@ def changes_banner(html_path, changed):
     links = []
     for page in changed:
         link = os.path.relpath(page, html_path.parent)
-        links.append(f'<a href="{link}">{get_page_title(page)}</a>')
+        links.append(f'<a href="{link}" style="{LINK_STYLE}">{get_page_title(page)}</a>')
     if not links:
         return ""
     return f"""
-<div class="preview-changes-banner" style="background-color: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; padding: 12px; margin: 16px 0;">
+<div class="preview-changes-banner" style="background-color: #fff3cd; {TEXT_STYLE} border: 1px solid #ffc107; border-radius: 4px; padding: 12px; margin: 16px 0;">
     <p style="margin: 0;">
         <strong>📋 Changes in this PR:</strong> {", ".join(links)}
         <br>
-        <strong>💡 Tip:</strong> If change highlighting is glitchy, add the <code>no-preview-highlights</code> label to this PR to disable it.
+        <strong>💡 Tip:</strong> If change highlighting is glitchy, add the <code style="{TEXT_STYLE} background-color: transparent;">no-preview-highlights</code> label to this PR to disable it.
     </p>
 </div>
 """
@@ -90,13 +95,13 @@ def formats_banner(html_path):
     stem = html_path.stem
     links = []
     if (html_path.parent / f"{stem}-tracked-changes.docx").exists():
-        links.append(f'<a href="{stem}-tracked-changes.docx" download>📝 MS Word (tracked changes)</a>')
+        links.append(f'<a href="{stem}-tracked-changes.docx" download style="{LINK_STYLE}">📝 MS Word (tracked changes)</a>')
     if (html_path.parent / f"{stem}-slides.html").exists():
-        links.append(f'<a href="{stem}-slides.html">🎞️ Slides</a>')
+        links.append(f'<a href="{stem}-slides.html" style="{LINK_STYLE}">🎞️ Slides</a>')
     if not links:
         return ""
     return f"""
-<div class="preview-page-formats-banner" style="background-color: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 4px; padding: 12px; margin: 16px 0;">
+<div class="preview-page-formats-banner" style="background-color: #e7f3ff; {TEXT_STYLE} border: 1px solid #b3d9ff; border-radius: 4px; padding: 12px; margin: 16px 0;">
     <p style="margin: 0;">
         <strong>📋 Other Formats:</strong> {" | ".join(links)}
     </p>
