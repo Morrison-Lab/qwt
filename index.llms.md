@@ -4,7 +4,7 @@ Code
 
 Published
 
-Last modified: 2026-12-23 13:50:42 (PST)
+Last modified: 2026-12-24 22:09:08 (PST)
 
 # Welcome
 
@@ -17,11 +17,11 @@ The notes are available in multiple formats:
 - **PDF Handouts**: Each chapter can generate a PDF handout with `-handout.pdf` suffix
 - **DOCX Documents**: Each chapter can generate a Microsoft Word document with `.docx` extension
 
-## 0.1 About this website
+# 1 About this website
 
 This website is built with [Quarto](https://quarto.org/), an open-source scientific and technical publishing system. You can use Quarto to create books, websites, blogs, presentations, and more from markdown files.
 
-## 0.2 Getting Started
+# 2 Getting Started
 
 To use this template:
 
@@ -33,7 +33,7 @@ To use this template:
 
 4.  **Add references**: Update `references.bib` with your citations.
 
-## 0.3 Building the website
+# 3 Building the website
 
 To render the website locally:
 
@@ -49,7 +49,7 @@ quarto preview
 
 The rendered output will be in the `_site/` directory, which can be published to GitHub Pages.
 
-## 0.4 Publishing to GitHub Pages
+# 4 Publishing to GitHub Pages
 
 This template includes a GitHub Actions workflow that automatically builds and publishes your website to GitHub Pages when you push to the main branch.
 
@@ -63,10 +63,10 @@ To enable GitHub Pages:
 
 Your website will be available at `https://YOUR-USERNAME.github.io/YOUR-REPO/`
 
-## 0.5 License
+# 5 License
 
 Add your license information here.
 
-## References
+# References
 
 Back to top
