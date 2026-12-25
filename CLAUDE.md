@@ -66,6 +66,9 @@ Authoritative style guides:
   the script beside it builds each URL from the page's "Edit this page" link, so a site needs `repo-actions: [edit]`.
   An id two subfiles define, or a subfile in a submodule, gets no link, and `div-edit-links: false` turns a page's links off
 - `tabset-code-in-tabs.html` --- HTML and revealjs include (`include-after-body`) that moves each folded code cell into the language tab it belongs to, since Quarto hoists a cross-referenced figure's code fold out of its tabset (the same file as in `Morrison-Lab/mds`)
+- `fit-slide-math.html` --- revealjs include (`include-after-body`) that shrinks a displayed formula wider than its slide,
+  because [a slide cuts off whatever runs past its right edge](https://github.com/Morrison-Lab/qwt/issues/273).
+  It measures a slide's formulas when the slide is shown, since a hidden slide has no width
 - `styles.css` --- website styling; `styles-reveal.scss`, `qwt-reveal-toggle.html` (the same four-theme dropdown for slides), and the `revealjs-*.lua` filters drive the reveal.js slide output
 - `assets/`, `images/` --- static image and asset files (site pages, docs, CI/PR screenshots)
 - `.github/workflows/` --- CI workflow definitions
