@@ -236,7 +236,10 @@ format:
     output-file: "{stem}-slides.html"
     theme: [simple, styles-reveal.scss]
     include-in-header: qwt-reveal-toggle.html
-    include-after-body: tabset-code-in-tabs.html
+    include-after-body:
+      - tabset-code-in-tabs.html
+      # Shrinks a displayed formula that is wider than its slide.
+      - fit-slide-math.html
     slide-number: true
     chalkboard: false
     preview-links: auto
