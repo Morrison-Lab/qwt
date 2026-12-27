@@ -47,6 +47,17 @@ filters:
 
 format:
   pdf:
+    # Tag the handouts, so a screen reader finds their headings, lists,
+    # tables, and figures with alt text (qwt#260). Quarto's PDF template reads
+    # this variable, which its `pdf-standard:` option also sets. That option is
+    # not used because it stamps each file as conforming to PDF/UA, and R's
+    # default PDF device breaks conformance: it does not embed its fonts.
+    # `quarto render --to pdf -M pdf-standard:ua-2` checks one page, once
+    # `quarto install verapdf` has run.
+    variables:
+      pdfstandard:
+        version: "2.0"
+        tagging: true
     filters:
       # Keeps each remark's and solution's \label with its title, so a
       # callout box split across pages cannot drop it (see the filter).
@@ -80,6 +91,16 @@ format:
           }%
         }
         \makeatother
+        % LaTeX's tagging code does not know the KOMA-Script headings, and
+        % tags them as paragraphs. These hooks run inside each heading's own
+        % group, so the tag ends with the heading.
+        \ifdefined\tagtool\ifdefined\AddtoDoHook
+          \AddtoDoHook{heading/begingroup/section}{\tagtool{para/tag=H1}}
+          \AddtoDoHook{heading/begingroup/subsection}{\tagtool{para/tag=H2}}
+          \AddtoDoHook{heading/begingroup/subsubsection}{\tagtool{para/tag=H3}}
+        \fi\fi
+        % Name the window by the page's title, not by its file name.
+        \AtBeginDocument{\hypersetup{pdfdisplaydoctitle=true}}
 
 knitr:
   opts_chunk:
