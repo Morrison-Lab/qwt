@@ -309,7 +309,8 @@ conflict resolved by keeping one side of a whole file.
     ├── page-navigation.html     # Previous/next margin arrows and navbar highlighting
     ├── lychee.toml              # Link checker configuration
     ├── .gitignore              # Git ignore file
-    ├── LICENSE                  # CC0 1.0 Universal License
+    ├── LICENSE                  # Year and copyright holder, in the form DESCRIPTION needs
+    ├── LICENSE.md               # MIT License
     ├── README.md               # This file
     ├── latex-macros/           # Git submodule: Morrison-Lab/macros
     └── .github/
@@ -472,9 +473,9 @@ theme styles.
 
 ## License
 
-This template is released under the [CC0 1.0 Universal
-License](LICENSE), which means you can freely use, modify, and
-distribute it without any restrictions.
+This template is released under the [MIT License](LICENSE.md).
+You can use, modify, and distribute it, if copies keep the copyright
+notice and the license text.
 
 ## Acknowledgments
 
