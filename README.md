@@ -236,6 +236,18 @@ Configures the GitHub Copilot coding agent's environment for:
 
 **Triggers:** Workflow dispatch, changes to the setup file
 
+### 🚨 Report Main Failure Workflow (`report-main-failure.yml`)
+
+Files an issue when a workflow fails on `main`,
+where no pull request shows the failure,
+and closes it once that workflow passes again.
+It watches the workflows named in its `workflows:` list,
+so add each new workflow that runs on a push to `main` or on a schedule.
+`check-links.yml` is not on the list,
+since it files its own issue.
+
+**Triggers:** Completion of a listed workflow on main
+
 ### ✅ Check Quarto Website Workflow (`check-quarto-website.yml`)
 
 Runs the gha standard check suite for Quarto websites in one job:
@@ -315,7 +327,8 @@ conflict resolved by keeping one side of a whole file.
             ├── lint-project.yaml    # R code linting
             ├── copilot-setup-steps.yml  # GitHub Copilot setup
             ├── check-links.yml  # URL reachability checker workflow
-            └── check-quarto-website.yml  # Standard check suite
+            ├── check-quarto-website.yml  # Standard check suite
+            └── report-main-failure.yml  # Issue when a workflow fails on main
 
 ## Automated Workflows
 
