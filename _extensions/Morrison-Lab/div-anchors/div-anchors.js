@@ -185,6 +185,46 @@
   }
 
   /**
+   * Add an anchor link to the end of each callout's title.
+   *
+   * div-anchors.lua gives a titled callout an id when it has none, except a
+   * callout that only frames a theorem or a float, whose own id has a link
+   * already. Slides are left as they are.
+   */
+  function addCalloutAnchors() {
+    if (document.querySelector(".reveal")) {
+      return;
+    }
+    document.querySelectorAll("div.callout[id]").forEach(function (callout) {
+      var title = callout.querySelector(
+        ":scope > .callout-header > .callout-title-container"
+      );
+      if (!title || title.querySelector("a.div-anchor")) {
+        return;
+      }
+      var anchor = createAnchor(callout.id);
+      anchor.classList.add("div-anchor-callout");
+      title.appendChild(anchor);
+    });
+  }
+
+  /**
+   * Let a click on a callout's anchor follow the link.
+   *
+   * The title bar of a folding callout is a Bootstrap toggle. Bootstrap
+   * listens in the capture phase on document and cancels a click that lands
+   * on a link inside a toggle, so the click would fold the callout and never
+   * reach the address bar. The capture phase on window runs first, so the
+   * click is stopped there. (callouty-theorem does the same for its links.)
+   */
+  window.addEventListener("click", function (event) {
+    var target = event.target;
+    if (target && target.closest && target.closest("a.div-anchor-callout")) {
+      event.stopPropagation();
+    }
+  }, true);
+
+  /**
    * Let Quarto's `anchor-sections` link level-1 section headings too.
    *
    * Quarto marks h2 to h6 with the `anchored` class and gives each marked
@@ -210,6 +250,7 @@
     markSectionHeadings();
     addDivAnchors();
     addFigureAnchors();
+    addCalloutAnchors();
   }
 
   if (document.readyState === "loading") {
