@@ -36,6 +36,13 @@
   opacity: 1;
 }
 
+/* A callout's anchor ends its title and shows while the callout is hovered.
+ * A callout can hold another one, so only its own title counts. */
+.callout:hover > .callout-header .div-anchor-callout,
+.callout > .callout-header:focus-within .div-anchor-callout {
+  opacity: 1;
+}
+
 /* A figure's anchor follows its own caption and shows while the figure
  * is hovered. "Figure" means any cross-reference float (figure, table,
  * listing, or a custom kind such as a video); div-anchors.js marks each
