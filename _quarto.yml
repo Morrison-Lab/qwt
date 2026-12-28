@@ -91,6 +91,8 @@ format:
         \newunicodechar{≥}{\ensuremath{\ge}}
         \newunicodechar{≠}{\ensuremath{\ne}}
         \newunicodechar{≈}{\ensuremath{\approx}}
+        \newunicodechar{→}{\ensuremath{\rightarrow}}
+        \newunicodechar{−}{\ensuremath{-}}
         \tracinglostchars=3
         \usepackage{etoolbox}
         \AtBeginEnvironment{longtable}{\Needspace{8\baselineskip}}
