@@ -73,7 +73,6 @@ you replace each of these values:
 | `https://github.com/Morrison-Lab/qwt`    | `_quarto-website.yml` | `website: repo-url`, and the navbar GitHub link   |
 | `https://github.com/Morrison-Lab/qwt`    | `DESCRIPTION`         | `URL` and `BugReports`                            |
 | `Your Name` and `your.email@example.com` | `DESCRIPTION`         | `Authors@R`                                       |
-| `Quarto Website Template`                | `CLAUDE.md`           | the "Project context" section                     |
 
 The check ignores letter case, so "Quarto website template" in the
 opening sentence of `index.qmd` counts too.
