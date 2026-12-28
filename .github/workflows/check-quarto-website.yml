@@ -38,6 +38,8 @@ jobs:
     uses: Morrison-Lab/gha/.github/workflows/check-quarto-website.yml@v3
     with:
       junk-patterns: '.DS_Store, ._*, .Rproj.user, .Rhistory, .RData, .httr-oauth, .quarto, Thumbs.db, desktop.ini, *-tmp.yml'
+      # Every text file git tracks, .claude/ included, whatever its extension.
+      non-standard-chars-extensions: '*'
       check-links: false
       check-quarto-links: false
       check-new-line-breaks: false
