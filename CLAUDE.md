@@ -4,6 +4,9 @@ Project guidance for Claude Code (CLI, IDE, and the GitHub Action). The same con
 
 ## Project context
 
+<!-- In a site made from this template, replace this section with the site's own title, topics, address and place among the lab's sites.
+     The template identity check fails until you do. -->
+
 `qwt` (Quarto Website Template) is a template repository for [Quarto](https://quarto.org/) websites maintained by the Morrison Lab.
 Downstream repos are created from this template via the GitHub "Use this template" button, so changes here propagate to new books.
 
@@ -28,7 +31,7 @@ Authoritative style guides:
   A page with racket chunks includes `_racket-setup.qmd` once, after the macros include
   (the subfile sources `tools/racket-engine.R` and calls `register_racket_engine()` with the path to `tools/racket-eval.rkt` before its first racket chunk), and the site's `.lintr.R` registers the engine name, as mcs's does.
   mcs, ifp, and dsc receive these files through their `sync-site-scaffolding.yml`,
-  so [this is the one copy to edit](https://github.com/Morrison-Lab/qwt/issues/257)
+  so [this is the one copy to edit](https://github.com/Morrison-Lab/qwt/issues/257) <!-- check-template-identity: allow: a link to the qwt issue that explains this file -->
 - `latex-macros/` --- git submodule for shortcode/macro definitions (see `.gitmodules`)
 - `R/`, `man/`, `DESCRIPTION`, `NAMESPACE` --- the project is also a small R package
 - `references.bib` --- BibTeX bibliography
@@ -61,13 +64,13 @@ Authoritative style guides:
   a site turns it on by listing it under `filters:` and setting `topic-neighborhoods: url:` in its metadata.
   qwt ships it but does not turn it on;
   a notes site vendors it by listing it in its own `sync-site-scaffolding.yml`
-- `div-edit-links.lua`, `div-edit-links.html` --- HTML only: a filter, listed at `pre-ast`, that gives each div living in its own subfile (`_*.qmd`) a pencil link opening that subfile in GitHub's editor, as [qwt#254](https://github.com/Morrison-Lab/qwt/issues/254) asked.
+- `div-edit-links.lua`, `div-edit-links.html` --- HTML only: a filter, listed at `pre-ast`, that gives each div living in its own subfile (`_*.qmd`) a pencil link opening that subfile in GitHub's editor, as [qwt#254](https://github.com/Morrison-Lab/qwt/issues/254) asked. <!-- check-template-identity: allow: a link to the qwt issue that explains this file -->
   It maps each id to the subfile whose first div fence holds it, so it relies on one div per subfile;
   the script beside it builds each URL from the page's "Edit this page" link, so a site needs `repo-actions: [edit]`.
   An id two subfiles define, or a subfile in a submodule, gets no link, and `div-edit-links: false` turns a page's links off
 - `tabset-code-in-tabs.html` --- HTML and revealjs include (`include-after-body`) that moves each folded code cell into the language tab it belongs to, since Quarto hoists a cross-referenced figure's code fold out of its tabset (the same file as in `Morrison-Lab/mds`)
 - `fit-slide-math.html` --- revealjs include (`include-after-body`) that shrinks a displayed formula wider than its slide,
-  because [a slide cuts off whatever runs past its right edge](https://github.com/Morrison-Lab/qwt/issues/273).
+  because [a slide cuts off whatever runs past its right edge](https://github.com/Morrison-Lab/qwt/issues/273). <!-- check-template-identity: allow: a link to the qwt issue that explains this file -->
   It measures a slide's formulas when the slide is shown, since a hidden slide has no width
 - `styles.css` --- website styling; `styles-reveal.scss`, `qwt-reveal-toggle.html` (the same four-theme dropdown for slides), and the `revealjs-*.lua` filters drive the reveal.js slide output
 - `assets/`, `images/` --- static image and asset files (site pages, docs, CI/PR screenshots)
@@ -107,12 +110,12 @@ Mirrors [`.github/copilot-instructions.md`](.github/copilot-instructions.md). Ke
 `.claude/settings.json` declares the `Morrison-Lab` marketplace (source:
 [`Morrison-Lab/ai-config`](https://github.com/Morrison-Lab/ai-config)) and enables
 its `ai-config@Morrison-Lab` plugin, along with the `posit-dev-skills` and `sembr`
-marketplaces this template also carries, matching
+marketplaces that qwt carries, matching
 [`Morrison-Lab/qbt`](https://github.com/Morrison-Lab/qbt). Declaring is not
 installing: a local session still needs `claude plugin install ai-config@Morrison-Lab`
-once. Because this is a template repository, this declaration is copied once into
-every repo created from it --- an omission here silently ships to every downstream
-site.
+once.
+Each site made from qwt starts with a copy of this declaration,
+so an omission in qwt ships to every new site without a warning.
 
 ## Pull request expectations
 
@@ -123,7 +126,8 @@ site.
 
 ## Things to avoid
 
-- Adding new top-level dependencies (R packages, Quarto extensions) without a clear reason; this is a template, so every dependency lands in every downstream book.
+- Adding new top-level dependencies (R packages, Quarto extensions) without a clear reason;
+  a dependency added to qwt lands in every site made from it.
 - Reformatting unrelated files.
 - Inventing URLs or citations --- only use sources actually present in `references.bib` or explicitly provided.
 
