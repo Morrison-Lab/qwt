@@ -31,7 +31,11 @@ filters:
   # `cross-page-refs: fallbacks: [...]`); a11y.lua fixes accessibility.
   # First, so later filters see links, not citations.
   - Morrison-Lab/qwx
-  - div-anchors
+  # Gives theorem and proof divs, figures (a group of subfigures included),
+  # tables, listings, and level-1 sections a link to copy, shown on hover. From
+  # Morrison-Lab/div-anchors: update it with
+  # `quarto update Morrison-Lab/div-anchors`, never by hand.
+  - Morrison-Lab/div-anchors
   # Gives each div that lives in its own subfile an edit link that opens that
   # subfile on GitHub. It runs at pre-ast, before Quarto hides theorem ids.
   - at: pre-ast

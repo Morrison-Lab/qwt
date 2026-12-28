@@ -57,6 +57,8 @@ Authoritative style guides:
 
   The PDF format lists `label-first.lua` by path, at `post-render`.
   It moves the `\label` of each remark or solution to just after its title, so a callout box split across pages cannot drop it
+- `_extensions/Morrison-Lab/div-anchors/` --- the links to copy on theorems, proofs, figures, tables, listings, and level-1 sections, from [`Morrison-Lab/div-anchors`](https://github.com/Morrison-Lab/div-anchors)
+  (do not edit it here; fix it there and run `quarto update Morrison-Lab/div-anchors`)
 - `topic-neighborhoods.lua` --- filter that puts "how this page connects" Mermaid diagrams on each page a course's topic map names,
   from a JSON file the course site publishes:
   the topics the page builds on under its title, and the topics that build on it at its end
