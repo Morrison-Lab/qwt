@@ -235,13 +235,17 @@ function Pandoc(doc)
         .. ": arrows lead from earlier topics to this page's topics, in bold.")
       or ("How this page connects to the rest of " .. course
         .. ": its topics are in bold, with the topics just before and after them.")
-    doc.blocks:insert(1, box(sentence, before, data.map, text_for("key", "before"), text_for("alt", "before")))
+    doc.blocks:insert(1, box(
+      sentence, before, data.map,
+      text_for("key", "before"), text_for("alt", "before")))
   end
   if after then
     local sentence = "What builds on this page in " .. course
       .. ": arrows lead from this page's topics, in bold, to later topics."
     doc.blocks:insert(end_position(doc.blocks),
-      box(sentence, after, data.map, text_for("key", "after"), text_for("alt", "after")))
+      box(
+        sentence, after, data.map,
+        text_for("key", "after"), text_for("alt", "after")))
   end
   return doc
 end
