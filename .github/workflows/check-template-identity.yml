@@ -1,6 +1,8 @@
 # "Use this template" copies this workflow into every new repository.
 # There it fails until the files it reads no longer hold this template's
 # repository URL, Pages URL, title, or placeholder author.
+# CLAUDE.md is in the list so that a new site describes itself:
+# agents read its "Project context" to learn what the repository is.
 # In Morrison-Lab/qwt itself it passes with a notice.
 name: Check template identity
 
@@ -18,6 +20,7 @@ jobs:
     uses: Morrison-Lab/gha/.github/workflows/check-template-identity.yml@v3
     with:
       template: Morrison-Lab/qwt
+      files: _quarto.yml _quarto-website.yml DESCRIPTION index.qmd CLAUDE.md
       strings: |
         Quarto Website Template
         Your Name
