@@ -74,6 +74,24 @@ format:
     include-in-header:
       text: |
         \usepackage{needspace}
+        % The PDF fonts have no glyph for some characters that pages use, and
+        % LaTeX leaves a blank with only a warning in its log (psw#395). Map
+        % the common ones. The last line stops the build at any other character
+        % that the fonts lack: map it here, or write it as math.
+        \usepackage{newunicodechar}
+        \usepackage{pifont}
+        \usepackage{xcolor}
+        \newunicodechar{✅}{\textcolor{green!50!black}{\ding{51}}}
+        \newunicodechar{❌}{\textcolor{red!70!black}{\ding{55}}}
+        \newunicodechar{─}{-}
+        \newunicodechar{│}{|}
+        \newunicodechar{├}{+}
+        \newunicodechar{└}{+}
+        \newunicodechar{≤}{\ensuremath{\le}}
+        \newunicodechar{≥}{\ensuremath{\ge}}
+        \newunicodechar{≠}{\ensuremath{\ne}}
+        \newunicodechar{≈}{\ensuremath{\approx}}
+        \tracinglostchars=3
         \usepackage{etoolbox}
         \AtBeginEnvironment{longtable}{\Needspace{8\baselineskip}}
         % Keep a callout box from starting near the foot of a page: a box
