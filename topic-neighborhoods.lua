@@ -14,13 +14,18 @@
 --     "before": { "<absolute URL of a notes page>": "<Mermaid text>", ... },
 --     "after": { "<absolute URL of a notes page>": "<Mermaid text>", ... },
 --     "key": { "before": { "<page URL>": "<key sentences>", ... },
---              "after": { "<page URL>": "<key sentences>", ... } } }
+--              "after": { "<page URL>": "<key sentences>", ... } },
+--     "alt": { "before": { "<page URL>": "<text alternative>", ... },
+--              "after": { "<page URL>": "<text alternative>", ... } } }
 --
 -- A page missing from `before` or `after` gets no diagram there.
 -- `key` is optional: the sentences that say what a diagram's arrows and
 -- colors mean, printed after the box's own sentence, since a figure whose
 -- styles carry meaning needs its key beside it (psw, "Key every style a
 -- figure uses"; csci201#252).
+-- `alt` is optional: what a screen reader says for a diagram (qwt#259).
+-- It goes in `data-fig-alt`, which Quarto's mermaid-init.js makes the
+-- accessible name of the drawn SVG; without it the SVG has no name.
 -- A file with neither map but a `pages` map (its older form, one diagram
 -- holding both sides) puts that diagram under the title.
 --
@@ -141,7 +146,7 @@ local function page_url()
 end
 
 local function escape(text)
-  return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+  return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;"))
 end
 
 local function add_mermaid()
@@ -164,8 +169,9 @@ end
 
 -- A box holding an introductory sentence, the diagram's key (what its
 -- arrow styles and box colors mean, when the JSON gives one; the sentence
--- already says the page's topics are in bold), and the diagram.
-local function box(sentence, diagram, map, key)
+-- already says the page's topics are in bold), and the diagram, with its
+-- text alternative when the JSON gives one.
+local function box(sentence, diagram, map, key, alt)
   local intro = pandoc.Para({ pandoc.Str(sentence) })
   if type(key) == "string" and key ~= "" then
     intro.content:extend({ pandoc.Space(), pandoc.Str(key) })
@@ -176,8 +182,11 @@ local function box(sentence, diagram, map, key)
       pandoc.Link({ pandoc.Str("full topic map") }, map), pandoc.Str("."),
     })
   end
+  local named = type(alt) == "string" and alt ~= ""
   local figure = pandoc.RawBlock("html",
-    '<pre class="mermaid mermaid-js">' .. escape(diagram) .. "</pre>")
+    '<pre class="mermaid mermaid-js"'
+      .. (named and ' data-fig-alt="' .. escape(alt) .. '"' or "")
+      .. ">" .. escape(diagram) .. "</pre>")
   return pandoc.Div({ intro, figure }, pandoc.Attr("", { "topic-neighborhood" }))
 end
 
@@ -214,11 +223,11 @@ function Pandoc(doc)
     before = data.pages and data.pages[here]
   end
   if not (before or after) or not add_mermaid() then return nil end
-  -- `key` maps each side to page URLs, like `before` and `after`;
-  -- an older JSON has no `key`, and its boxes keep only their sentence.
-  local keys = type(data.key) == "table" and data.key or {}
-  local function key_for(side)
-    return type(keys[side]) == "table" and keys[side][here] or nil
+  -- `key` and `alt` map each side to page URLs, like `before` and `after`;
+  -- an older JSON has neither, and its boxes keep only their sentence.
+  local function text_for(field, side)
+    local sides = type(data[field]) == "table" and data[field] or {}
+    return type(sides[side]) == "table" and sides[side][here] or nil
   end
   if before then
     local sentence = split
@@ -226,13 +235,17 @@ function Pandoc(doc)
         .. ": arrows lead from earlier topics to this page's topics, in bold.")
       or ("How this page connects to the rest of " .. course
         .. ": its topics are in bold, with the topics just before and after them.")
-    doc.blocks:insert(1, box(sentence, before, data.map, key_for("before")))
+    doc.blocks:insert(1, box(
+      sentence, before, data.map,
+      text_for("key", "before"), text_for("alt", "before")))
   end
   if after then
     local sentence = "What builds on this page in " .. course
       .. ": arrows lead from this page's topics, in bold, to later topics."
     doc.blocks:insert(end_position(doc.blocks),
-      box(sentence, after, data.map, key_for("after")))
+      box(
+        sentence, after, data.map,
+        text_for("key", "after"), text_for("alt", "after")))
   end
   return doc
 end
