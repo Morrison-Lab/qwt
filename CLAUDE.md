@@ -43,7 +43,7 @@ Authoritative style guides:
   It also sends a link to an id that moved to another page on to that page, by looking the id up in `anchor-index.json`
 - `anchor-index.py` --- `post-render` step that writes `_site/anchor-index.json`, which page holds each id, for `anchor-landing.html`;
   a site that vendors `anchor-landing.html` needs this step too, or its moved ids are not followed.
-  The index also records each cross-referenceable id's number and title, each page's title and the site's title, for `cross-site-xrefs.lua`.
+  The index also records each cross-referenceable id's number and title, each page's title, and the site's title, for `cross-site-xrefs.lua`.
   Its tests are in `tests/python/` and run in `python-tests.yml`, in this repository only
 - `_extensions/Morrison-Lab/qwx/` --- the lab's shared filters, from [`Morrison-Lab/qwx`](https://github.com/Morrison-Lab/qwx) (do not edit them here;
   fix them in qwx and run `quarto update Morrison-Lab/qwx`).
