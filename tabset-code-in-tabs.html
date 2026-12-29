@@ -4,6 +4,8 @@
 // so an R and a Python tab end up with their folds stacked above the whole figure.
 // For every language tabset, take the run of folds immediately before it (or before the figure
 // that holds it), match each fold to a tab by language, and move it to the top of that tab.
+// When the folds outnumber the tabs (a data div's preview has two chunks per tab, and a chunk
+// with several outputs has one fold per output), give each chunk's folds back to its output instead.
 // The selectors cover both the website tabsets (Bootstrap) and the slide tabsets (tabby).
 document.querySelectorAll("div.panel-tabset").forEach(function (tabset) {
   var anchor = tabset.closest("div.quarto-float") || tabset;
@@ -15,7 +17,7 @@ document.querySelectorAll("div.panel-tabset").forEach(function (tabset) {
     folds.unshift(node);
     node = node.previousElementSibling;
   }
-  if (folds.length === 0 || folds.length !== panes.length || tabs.length !== panes.length) {
+  if (folds.length === 0 || tabs.length !== panes.length) {
     return;
   }
   var language = function (fold) {
@@ -25,6 +27,52 @@ document.querySelectorAll("div.panel-tabset").forEach(function (tabset) {
     });
     return found ? found.toLowerCase() : "";
   };
+  if (folds.length !== panes.length) {
+    // Quarto hoists the folds in document order and leaves each chunk's output behind in a
+    // code-less `div.cell`. A chunk with several outputs gives several folds with one summary,
+    // so group consecutive folds by language and summary: the i-th group is the i-th chunk.
+    var summary = function (fold) {
+      var s = fold.querySelector("summary");
+      return s ? s.textContent.trim() : "";
+    };
+    var groups = [];
+    folds.forEach(function (fold) {
+      var last = groups[groups.length - 1];
+      var key = language(fold) + "\n" + summary(fold);
+      if (last && last.key === key) {
+        last.folds.push(fold);
+      } else {
+        groups.push({ key: key, folds: [fold] });
+      }
+    });
+    var cells = [];
+    panes.forEach(function (pane) {
+      pane.querySelectorAll("div.cell").forEach(function (cell) {
+        if (!cell.querySelector("details.code-fold, .cell-code")) {
+          cells.push(cell);
+        }
+      });
+    });
+    if (cells.length !== groups.length) {
+      return;
+    }
+    groups.forEach(function (group, i) {
+      var cell = cells[i];
+      var outputs = Array.prototype.slice.call(cell.children);
+      if (outputs.length === group.folds.length) {
+        // One fold per output: put each fold back just above the output it made.
+        group.folds.forEach(function (fold, j) {
+          cell.insertBefore(fold, outputs[j]);
+        });
+      } else {
+        // Otherwise stack the chunk's folds, in order, above all of its output.
+        group.folds.slice().reverse().forEach(function (fold) {
+          cell.insertBefore(fold, cell.firstChild);
+        });
+      }
+    });
+    return;
+  }
   var used = {};
   var unused = function () {
     return tabs.findIndex(function (tab, j) {
@@ -42,4 +90,27 @@ document.querySelectorAll("div.panel-tabset").forEach(function (tabset) {
     panes[index].insertBefore(fold, panes[index].firstChild);
   });
 });
+
+// Fit each plotly figure made in Python to its tab or slide when that opens.
+// Plotly draws a figure in a hidden tab at 700 pixels, its default width,
+// and redraws it only on a window resize, so this sends one when the hidden part appears.
+// The event reaches each figure's own copy of plotly.js,
+// which `Plotly.Plots.resize()` would not on a page that loads two versions (one from R, one from Python).
+// R's figures need nothing here: htmlwidgets resizes them already.
+(function () {
+  var refit = function () {
+    var shown = Array.prototype.some.call(
+      document.querySelectorAll(".plotly-graph-div"),
+      function (figure) {
+        return figure.offsetWidth > 0;
+      }
+    );
+    if (shown) {
+      window.dispatchEvent(new Event("resize"));
+    }
+  };
+  // Bootstrap sends "shown.bs.tab" on the website; Quarto sends "slideenter" for a slide or a slide's tab.
+  document.addEventListener("shown.bs.tab", refit);
+  document.addEventListener("slideenter", refit);
+})();
 </script>
