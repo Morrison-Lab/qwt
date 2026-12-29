@@ -106,7 +106,10 @@ Mirrors [`.github/copilot-instructions.md`](.github/copilot-instructions.md). Ke
 - **Local preview**: `quarto preview` (live reload). Full build: `quarto render`. When verifying a single edited page, render just that page (`quarto render <file>.qmd --to html`) rather than the whole site --- the `/render` command is for the full build.
 - **Submodules**: `latex-macros/` is the only git submodule (see `.gitmodules`). Run `git submodule update --init --recursive` after cloning.
 - **Spell check**: words go in `inst/WORDLIST` (see `.github/workflows/check-spelling.yaml`). Update the wordlist instead of disabling the check.
-  Put a new word in its alphabetical place, not at the end: GitHub ignores the file's `merge=union` attribute, so two pull requests that add a word at the same place conflict there ([qwt#248](https://github.com/Morrison-Lab/qwt/issues/248)).
+  Put a new word in its alphabetical place, not at the end:
+  [GitHub ignores the file's `merge=union` attribute](https://github.com/Morrison-Lab/qwt/issues/248),
+  so two pull requests that add a word at the same place conflict there.
+  Merge main into a pull request that conflicts there; git then keeps both words.
   `typos` does not stand in for it: before pushing a README change, run `Rscript -e 'spelling::spell_check_files(c("README.md", "README.Rmd"), ignore = readLines("inst/WORDLIST"))'` (it flagged a possessive that `typos` passed, 2026-11-20).
 - **PDF characters**: the PDF build stops at a character that its fonts lack, instead of leaving a blank.
   Quarto then names a `.log` file next to the page, whose "Missing character" line gives the character.
