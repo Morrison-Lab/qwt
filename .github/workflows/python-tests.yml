@@ -1,0 +1,31 @@
+# Runs the unit tests of the Python scripts that the lab's sites vendor from here.
+# "Use this template" copies this workflow into every new repository, where the
+# scripts are copies: the condition below keeps the tests in their home.
+name: Python tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - '*.py'
+      - 'tests/python/**'
+      - '.github/workflows/python-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python tests
+    if: github.repository == 'Morrison-Lab/qwt'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the tests
+        run: python3 -m unittest discover -s tests/python -v
