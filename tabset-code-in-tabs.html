@@ -42,4 +42,27 @@ document.querySelectorAll("div.panel-tabset").forEach(function (tabset) {
     panes[index].insertBefore(fold, panes[index].firstChild);
   });
 });
+
+// Fit each plotly figure made in Python to its tab or slide when that opens.
+// Plotly draws a figure in a hidden tab at 700 pixels, its default width,
+// and redraws it only on a window resize, so this sends one when the hidden part appears.
+// The event reaches each figure's own copy of plotly.js,
+// which `Plotly.Plots.resize()` would not on a page that loads two versions (one from R, one from Python).
+// R's figures need nothing here: htmlwidgets resizes them already.
+(function () {
+  var refit = function () {
+    var shown = Array.prototype.some.call(
+      document.querySelectorAll(".plotly-graph-div"),
+      function (figure) {
+        return figure.offsetWidth > 0;
+      }
+    );
+    if (shown) {
+      window.dispatchEvent(new Event("resize"));
+    }
+  };
+  // Bootstrap sends "shown.bs.tab" on the website; Quarto sends "slideenter" for a slide or a slide's tab.
+  document.addEventListener("shown.bs.tab", refit);
+  document.addEventListener("slideenter", refit);
+})();
 </script>
