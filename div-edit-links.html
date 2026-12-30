@@ -124,8 +124,12 @@
     }
   };
 
+  // Run as soon as the whole page is parsed, which is just before
+  // DOMContentLoaded. At DOMContentLoaded, qwx's a11y.js makes a callout's whole
+  // header a button unless the header holds a link, and a button must not hold
+  // one (WCAG 4.1.2), so the links have to be there first.
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", addEditLinks);
+    document.addEventListener("readystatechange", addEditLinks, { once: true });
   } else {
     addEditLinks();
   }
