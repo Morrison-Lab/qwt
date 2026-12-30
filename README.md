@@ -97,6 +97,13 @@ Then make the rest your own:
 
 5.  **Customize styling** in `styles.css`
 
+6.  **Edit `.github/workflows/sync-site-scaffolding.yml`**, so that your
+    site receives later fixes to the template files that gha lists, such
+    as `theme-picker.html`:
+
+    - Name the `notes-site` bundle in place of `quarto-extensions`
+    - Delete the `Morrison-Lab/qwt` line of `skip-files`
+
 ## Building the website
 
 ### Local preview

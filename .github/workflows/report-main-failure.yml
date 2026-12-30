@@ -26,6 +26,7 @@ on:  # zizmor: ignore[dangerous-triggers] -- the job checks out nothing and runs
       - lint-project.yaml
       - Python tests
       - Quarto Publish
+      - Sync site scaffolding
     types: [completed]
     branches: [main]
 

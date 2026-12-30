@@ -46,7 +46,7 @@ Authoritative style guides:
   The index also records each cross-referenceable id's number and title, each page's title, and the site's title, for `cross-site-xrefs.lua`.
   Its tests are in `tests/python/` and run in `python-tests.yml`, in this repository only
 - `_extensions/Morrison-Lab/qwx/` --- the lab's shared filters, from [`Morrison-Lab/qwx`](https://github.com/Morrison-Lab/qwx) (do not edit them here;
-  fix them in qwx and run `quarto update Morrison-Lab/qwx`).
+  fix them in qwx, and `sync-site-scaffolding.yml` brings the fix here).
   `_quarto.yml` lists the extension first, which runs its three filters:
   - `cross-site-xrefs.lua` turns `@mcs:def-function`, a label on another lab notes site, into a link to the page of that site that holds it, labeled "Definition 1 in Functions (Math for Computer Science)";
     it fetches that site's `anchor-index.json` at render time and caches it in `.quarto/cross-site-xrefs/`.
@@ -78,7 +78,10 @@ Authoritative style guides:
   It measures a slide's formulas when the slide is shown, since a hidden slide has no width
 - `styles.css` --- website styling; `styles-reveal.scss`, `qwt-reveal-toggle.html` (the same four-theme dropdown for slides), and the `revealjs-*.lua` filters drive the reveal.js slide output
 - `assets/`, `images/` --- static image and asset files (site pages, docs, CI/PR screenshots)
-- `.github/workflows/` --- CI workflow definitions
+- `.github/workflows/` --- CI workflow definitions.
+  The workflow `sync-site-scaffolding.yml` updates the `qwx` and `code-language-labels` extensions.
+  It records the commit and the hash of each file in `.github/site-scaffolding.json`.
+  Do not edit that record, or the files it lists, by hand
 - `.github/scripts/` --- helper scripts used by workflows
 - `.github/instructions/` --- path-scoped Copilot rules that attach by file glob (see `.github/copilot-instructions.md`)
 - `CONTRIBUTING.md` --- contributor guide
