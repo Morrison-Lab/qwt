@@ -127,6 +127,16 @@ format:
           \AddtoDoHook{heading/begingroup/subsection}{\tagtool{para/tag=H2}}
           \AddtoDoHook{heading/begingroup/subsubsection}{\tagtool{para/tag=H3}}
         \fi\fi
+        % KOMA-Script typesets a heading's number in a box before the heading's
+        % paragraph starts, so LuaLaTeX leaves the number out of the heading's
+        % tag, and a screen reader skips it. Typeset it in the paragraph, and
+        % measure it only for the indent of a title that wraps.
+        \ifdefined\tagtool\ifdefined\sectionlinesformat
+          \renewcommand{\sectionlinesformat}[4]{%
+            \settowidth{\hangindent}{\hspace*{#2}#3}%
+            \noindent\hspace*{#2}#3#4%
+          }
+        \fi\fi
         % Name the window by the page's title, not by its file name.
         \AtBeginDocument{\hypersetup{pdfdisplaydoctitle=true}}
 
