@@ -1,0 +1,41 @@
+# Keep the lab's shared Quarto extensions the same as their originals, such as
+# Morrison-Lab/qwx. The weekly run (or a manual dispatch) copies each file at
+# its pinned upstream commit, records the commits and sha256 hashes in the
+# manifest, and opens a pull request only when something changed.
+# Do not edit these files here; edit them in the repository that owns them.
+#
+# gha keeps the list of extensions in vendor-shared-files/bundles/, and the
+# sync updates only the ones that this repository already has.
+#
+# In a site made from this template, name the `notes-site` bundle in place of
+# `quarto-extensions`, and delete the Morrison-Lab/qwt line of `skip-files`.
+# The site then also receives the files that this template owns, such as
+# theme-picker.html.
+name: Sync site scaffolding
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 7 * * 1'  # Weekly on Monday at 07:00 UTC
+
+permissions: {}
+
+jobs:
+  sync:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: Morrison-Lab/gha/.github/workflows/sync-shared-fragments.yml@v3
+    with:
+      bundles: |
+        quarto-extensions
+      # Every bundle brings in the first file, and this repository is its original.
+      # equation-anchors waits: its new version clips the link icon of an equation
+      # inside a theorem box, where styles.css also positions the icon (qwt#297).
+      skip-files: |
+        Morrison-Lab/qwt:tabset-code-in-tabs.html
+        d-morrison/equation-anchors:_extensions/equation-anchors/
+      manifest-path: .github/site-scaffolding.json
+      pr-branch: automated/sync-site-scaffolding
+    secrets:
+      WORKFLOW_TOKEN: ${{ secrets.WORKFLOW_TOKEN }}
