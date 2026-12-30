@@ -22,13 +22,15 @@ execute:
   freeze: auto
 
 filters:
-  # The lab's shared filters, from Morrison-Lab/qwx (sync-site-scaffolding.yml
-  # updates them; never edit them by hand): cross-site-xrefs.lua
-  # turns @mcs:def-foo into a link to that site; cross-page-refs.lua turns a
-  # cited id that another page of this site defines into a link before
-  # Quarto's cross-reference filter marks it unresolved (a site that includes
-  # subfiles from another lab site's submodule names those submodules in
-  # `cross-page-refs: fallbacks: [...]`); a11y.lua fixes accessibility.
+  # The lab's shared filters, from Morrison-Lab/qwx. The weekly
+  # sync-site-scaffolding.yml updates them; never edit them by hand.
+  # cross-site-xrefs.lua turns @mcs:def-foo into a link to that site;
+  # cross-page-refs.lua turns a cited id that another page of this site
+  # defines into a link before Quarto's cross-reference filter marks it
+  # unresolved (a site that includes subfiles from another lab site's
+  # submodule names those submodules in `cross-page-refs: fallbacks: [...]`);
+  # handout-numbers.lua numbers theorem-type divs through a whole PDF
+  # handout, as the web page does. The qwx README describes the others.
   # First, so later filters see links, not citations.
   - Morrison-Lab/qwx
   # Gives theorem and proof divs, figures (a group of subfigures included),
@@ -48,6 +50,11 @@ filters:
   # Prints a bracketed citation as its number alone (see `csl:` above);
   # Quarto runs it before citeproc.
   - latex-macros/citations/numeric-citations.lua
+
+# Stop the PDF build at any character that the PDF fonts lack and that no
+# mapping covers, instead of leaving a blank with only a warning in LaTeX's
+# log (psw#395). Map the character in the PDF header below, or write it as math.
+qwx-handout-symbols: strict
 
 format:
   pdf:
@@ -78,26 +85,11 @@ format:
     include-in-header:
       text: |
         \usepackage{needspace}
-        % The PDF fonts have no glyph for some characters that pages use, and
-        % LaTeX leaves a blank with only a warning in its log (psw#395). Map
-        % the common ones. The last line stops the build at any other character
-        % that the fonts lack: map it here, or write it as math.
+        % qwx's handout-symbols.lua maps most characters that the PDF fonts
+        % lack. These two are not on its list.
         \usepackage{newunicodechar}
-        \usepackage{pifont}
-        \usepackage{xcolor}
-        \newunicodechar{✅}{\textcolor{green!50!black}{\ding{51}}}
-        \newunicodechar{❌}{\textcolor{red!70!black}{\ding{55}}}
-        \newunicodechar{─}{-}
-        \newunicodechar{│}{|}
-        \newunicodechar{├}{+}
-        \newunicodechar{└}{+}
-        \newunicodechar{≤}{\ensuremath{\le}}
-        \newunicodechar{≥}{\ensuremath{\ge}}
-        \newunicodechar{≠}{\ensuremath{\ne}}
-        \newunicodechar{≈}{\ensuremath{\approx}}
         \newunicodechar{→}{\ensuremath{\rightarrow}}
         \newunicodechar{−}{\ensuremath{-}}
-        \tracinglostchars=3
         \usepackage{etoolbox}
         \AtBeginEnvironment{longtable}{\Needspace{8\baselineskip}}
         % Keep a callout box from starting near the foot of a page: a box
@@ -108,17 +100,6 @@ format:
         % them on purpose. A page with no callout does not load tcolorbox,
         % so guard the call.
         \AtBeginDocument{\ifdefined\tcbset\tcbset{before=\Needspace{12\baselineskip}}\fi}
-        % Number theorem-type environments through the whole handout, as the
-        % web page does, rather than within each section ("1.1", "2.1", ...).
-        % refremark and refsolution are Quarto's counters for #rem- and #sol-
-        % divs.
-        \makeatletter
-        \AtBeginDocument{%
-          \@for\thm:=theorem,lemma,corollary,proposition,conjecture,definition,example,exercise,refremark,refsolution\do{%
-            \@ifundefined{c@\thm}{}{\counterwithout{\thm}{section}}%
-          }%
-        }
-        \makeatother
         % LaTeX's tagging code does not know the KOMA-Script headings, and
         % tags them as paragraphs. These hooks run inside each heading's own
         % group, so the tag ends with the heading.
