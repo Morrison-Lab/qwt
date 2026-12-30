@@ -22,8 +22,8 @@ execute:
   freeze: auto
 
 filters:
-  # The lab's shared filters, from Morrison-Lab/qwx (update with
-  # `quarto update Morrison-Lab/qwx`, never by hand): cross-site-xrefs.lua
+  # The lab's shared filters, from Morrison-Lab/qwx (sync-site-scaffolding.yml
+  # updates them; never edit them by hand): cross-site-xrefs.lua
   # turns @mcs:def-foo into a link to that site; cross-page-refs.lua turns a
   # cited id that another page of this site defines into a link before
   # Quarto's cross-reference filter marks it unresolved (a site that includes

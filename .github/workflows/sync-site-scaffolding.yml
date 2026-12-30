@@ -1,16 +1,24 @@
-# Keep the lab's shared Quarto extensions the same as their originals, such as
-# Morrison-Lab/qwx. The weekly run (or a manual dispatch) copies each file at
-# its pinned upstream commit, records the commits and sha256 hashes in the
-# manifest, and opens a pull request only when something changed.
-# Do not edit these files here; edit them in the repository that owns them.
+# Keep the copies of the lab's shared Quarto extensions that gha lists,
+# such as Morrison-Lab/qwx, the same as their originals.
+# Do not edit those copies here; edit the original in the repository that owns it.
 #
-# gha keeps the list of extensions in vendor-shared-files/bundles/, and the
-# sync updates only the ones that this repository already has.
+# Each run copies every file from the last upstream commit that changed it,
+# records that commit and the file's sha256 hash in the manifest,
+# and opens a pull request only when something changed.
+# gha also starts a run early when a copy here is old,
+# and merges the pull request once its checks and review pass,
+# unless the pull request has the `hold-sync` label.
 #
-# In a site made from this template, name the `notes-site` bundle in place of
-# `quarto-extensions`, and delete the Morrison-Lab/qwt line of `skip-files`.
-# The site then also receives the files that this template owns, such as
-# theme-picker.html.
+# The lists are in gha's vendor-shared-files/bundles/.
+# A run updates only the extensions that this repository already has.
+#
+# In a site made from this template:
+#
+# - name the `notes-site` bundle in place of `quarto-extensions`
+# - delete the Morrison-Lab/qwt line of `skip-files`
+#
+# The site then also receives the template files on gha's lists,
+# such as theme-picker.html.
 name: Sync site scaffolding
 
 on:
@@ -29,9 +37,10 @@ jobs:
     with:
       bundles: |
         quarto-extensions
-      # Every bundle brings in the first file, and this repository is its original.
-      # equation-anchors waits: its new version clips the link icon of an equation
-      # inside a theorem box, where styles.css also positions the icon (qwt#297).
+      # Every bundle brings in tabset-code-in-tabs.html,
+      # and this repository holds the original.
+      # The new version of equation-anchors cuts off the link icon of an equation
+      # inside a theorem box, so its update waits for qwt#297.
       skip-files: |
         Morrison-Lab/qwt:tabset-code-in-tabs.html
         d-morrison/equation-anchors:_extensions/equation-anchors/
