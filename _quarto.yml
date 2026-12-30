@@ -130,11 +130,12 @@ format:
         % KOMA-Script typesets a heading's number in a box before the heading's
         % paragraph starts, so LuaLaTeX leaves the number out of the heading's
         % tag, and a screen reader skips it. Typeset it in the paragraph, and
-        % measure it only for the indent of a title that wraps.
+        % measure it only for the indent of a title that wraps. The \mbox keeps
+        % the number on the same line as the title's first word.
         \ifdefined\tagtool\ifdefined\sectionlinesformat
           \renewcommand{\sectionlinesformat}[4]{%
             \settowidth{\hangindent}{\hspace*{#2}#3}%
-            \noindent\hspace*{#2}#3#4%
+            \noindent\hspace*{#2}\mbox{#3}#4%
           }
         \fi\fi
         % Name the window by the page's title, not by its file name.
