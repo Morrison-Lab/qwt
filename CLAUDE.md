@@ -79,7 +79,7 @@ Authoritative style guides:
 - `styles.css` --- website styling; `styles-reveal.scss`, `qwt-reveal-toggle.html` (the same four-theme dropdown for slides), and the `revealjs-*.lua` filters drive the reveal.js slide output
 - `assets/`, `images/` --- static image and asset files (site pages, docs, CI/PR screenshots)
 - `.github/workflows/` --- CI workflow definitions.
-  One of them, `sync-site-scaffolding.yml`, updates the `qwx` and `code-language-labels` extensions.
+  The workflow `sync-site-scaffolding.yml` updates the `qwx` and `code-language-labels` extensions.
   It records the commit and the hash of each file in `.github/site-scaffolding.json`.
   Do not edit that record, or the files it lists, by hand
 - `.github/scripts/` --- helper scripts used by workflows
