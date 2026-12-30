@@ -62,6 +62,10 @@ format:
       pdfstandard:
         version: "2.0"
         tagging: true
+    # Number the sections as the web pages do. Without numbers, LaTeX prints
+    # an @sec- reference as "Section" with nothing after it.
+    number-sections: true
+    number-depth: 3
     filters:
       # Keeps each remark's and solution's \label with its title, so a
       # callout box split across pages cannot drop it (see the filter).
@@ -122,6 +126,17 @@ format:
           \AddtoDoHook{heading/begingroup/section}{\tagtool{para/tag=H1}}
           \AddtoDoHook{heading/begingroup/subsection}{\tagtool{para/tag=H2}}
           \AddtoDoHook{heading/begingroup/subsubsection}{\tagtool{para/tag=H3}}
+        \fi\fi
+        % KOMA-Script typesets a heading's number in a box before the heading's
+        % paragraph starts, so LuaLaTeX leaves the number out of the heading's
+        % tag, and a screen reader skips it. Typeset it in the paragraph, and
+        % measure it only for the indent of a title that wraps. The \mbox keeps
+        % the number on the same line as the title's first word.
+        \ifdefined\tagtool\ifdefined\sectionlinesformat
+          \renewcommand{\sectionlinesformat}[4]{%
+            \settowidth{\hangindent}{\hspace*{#2}#3}%
+            \noindent\hspace*{#2}\mbox{#3}#4%
+          }
         \fi\fi
         % Name the window by the page's title, not by its file name.
         \AtBeginDocument{\hypersetup{pdfdisplaydoctitle=true}}
