@@ -3,15 +3,16 @@
 
 /* 1.4.1 Use of Color: a link inside running text needs a cue besides its
  * colour, since the lab's link colours are 2.4:1 or less against body text
- * (axe rule link-in-text-block). Citations count too. */
-main.content :is(p, li, td, dd, figcaption) a:not(.btn):not(.nav-link):not(.anchorjs-link) {
+ * (axe rule link-in-text-block). Citations count too. The hover marks of
+ * Quarto's headings and of the div-anchors extension are no part of a sentence. */
+main.content :is(p, li, td, dd, figcaption) a:not(.btn):not(.nav-link):not(.anchorjs-link):not(.div-anchor) {
   text-decoration: underline;
 }
 
 /* 1.4.3 Contrast: a link in a callout title sits on the callout's tinted
  * header, where Bootstrap's default link blue is 3.2:1. Use the title's own
  * colour, and underline it so it still reads as a link. */
-.callout-header .callout-title-container a {
+.callout-header .callout-title-container a:not(.div-anchor) {
   color: inherit;
   text-decoration: underline;
 }
@@ -38,4 +39,33 @@ main.content :is(p, li, td, dd, figcaption) a:not(.btn):not(.nav-link):not(.anch
 div.csl-entry a {
   color: var(--bs-body-color);
   text-decoration: underline;
+}
+
+/* a11y.js moves aria-expanded and data-bs-toggle from a callout header that
+ * holds a link to its toggle icon, where Quarto's rules for a collapsible
+ * header no longer match. Repeat them for the new place, so that a folded
+ * callout's arrow points sideways and its title bar keeps its spacing and
+ * pointer cursor (Morrison-Lab/qwx#19). */
+.callout > .callout-header:has(> .callout-btn-toggle[aria-expanded]) {
+  cursor: pointer;
+}
+
+/* Quarto rounds a folded header's lower corner through its `collapsed` class,
+ * which Bootstrap now sets and clears on the toggle icon instead. */
+.callout > .callout-header:has(> .callout-btn-toggle[aria-expanded="false"]) {
+  border-bottom-right-radius: calc(var(--bs-border-radius, 0.375rem) - 1px);
+}
+
+.callout > .callout-header.collapsed:has(> .callout-btn-toggle[aria-expanded="true"]) {
+  border-bottom-right-radius: 0;
+}
+
+.callout > .callout-header > .callout-btn-toggle[aria-expanded="false"] .callout-toggle::before {
+  transform: rotate(-90deg);
+}
+
+.callout.callout-style-default > .callout-header:has(> .callout-btn-toggle[aria-expanded]) {
+  padding-top: 0;
+  margin-bottom: 0;
+  align-items: center;
 }

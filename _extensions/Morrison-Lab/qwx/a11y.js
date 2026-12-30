@@ -26,9 +26,14 @@
     });
   }
 
+  // The title as shown: Quarto puts the callout's type before it for screen
+  // readers only, which would name the toggle "Toggle SolutionSolution 4".
   function titleText(header) {
     var title = header.querySelector(".callout-title-container");
-    return title ? title.textContent.replace(/\s+/g, " ").trim() : "";
+    if (!title) return "";
+    var shown = title.cloneNode(true);
+    shown.querySelectorAll(".screen-reader-only").forEach(function (el) { el.remove(); });
+    return shown.textContent.replace(/\s+/g, " ").trim();
   }
 
   function fixHeader(header) {
@@ -57,8 +62,13 @@
     toggle.setAttribute("tabindex", "0");
     toggle.setAttribute("aria-label", "Toggle " + (titleText(header) || "callout"));
     activateOnKeys(toggle);
+    // Only a control inside the header keeps its own click: closest() climbs past
+    // the header, and Quarto's <main> carries tabindex="-1", so testing the whole
+    // ancestry matched <main> and no click on the title ever toggled the callout
+    // (Morrison-Lab/csci201#231).
     header.addEventListener("click", function (event) {
-      if (event.target.closest(CONTROLS)) return;
+      var control = event.target.closest(CONTROLS);
+      if (control && control !== header && header.contains(control)) return;
       if (toggle.contains(event.target)) return;
       toggle.click();
     });
