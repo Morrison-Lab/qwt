@@ -5,7 +5,7 @@
 # Each run copies every file from the last upstream commit that changed it,
 # records that commit and the file's sha256 hash in the manifest,
 # and opens a pull request only when something changed.
-# gha also starts a run early when a copy here is old,
+# In a Morrison-Lab repository, gha also starts a run early when a copy is old,
 # and merges the pull request once its checks and review pass,
 # unless the pull request has the `hold-sync` label.
 #
@@ -38,7 +38,7 @@ jobs:
       bundles: |
         quarto-extensions
       # Every bundle brings in tabset-code-in-tabs.html,
-      # and this repository holds the original.
+      # and Morrison-Lab/qwt holds the original.
       # The new version of equation-anchors cuts off the link icon of an equation
       # inside a theorem box, so its update waits for qwt#297.
       skip-files: |
