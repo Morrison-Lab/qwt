@@ -25,6 +25,7 @@ on:  # zizmor: ignore[dangerous-triggers] -- the job checks out nothing and runs
       - Copilot Setup Steps
       - lint-project.yaml
       - Python tests
+      - PR CI watchdog
       - Quarto Publish
       - Sync site scaffolding
     types: [completed]
