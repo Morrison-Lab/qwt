@@ -6,6 +6,9 @@
 -- labels, breadcrumbs and table-of-contents entries below 4.5:1 contrast.
 -- A page or site turns them off with `qwx-a11y: false` in its metadata.
 
+local dir = PANDOC_SCRIPT_FILE:match("^(.*)[/\\]") or "."
+local extension_version = dofile(dir .. "/version.lua")
+
 function Meta(meta)
   if not quarto.doc.is_format("html:js") then
     return nil
@@ -15,7 +18,7 @@ function Meta(meta)
   end
   quarto.doc.add_html_dependency({
     name = "qwx-a11y",
-    version = "0.2.0",
+    version = extension_version(dir),
     stylesheets = { "a11y.css" },
     scripts = { "a11y.js" },
   })
