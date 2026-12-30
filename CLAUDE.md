@@ -47,7 +47,9 @@ Authoritative style guides:
   Its tests are in `tests/python/` and run in `python-tests.yml`, in this repository only
 - `_extensions/Morrison-Lab/qwx/` --- the lab's shared filters, from [`Morrison-Lab/qwx`](https://github.com/Morrison-Lab/qwx) (do not edit them here;
   fix them in qwx, and `sync-site-scaffolding.yml` brings the fix here).
-  `_quarto.yml` lists the extension first, which runs its three filters:
+  `_quarto.yml` lists the extension first, which runs the filters its `_extension.yml` names.
+  [Its README](https://github.com/Morrison-Lab/qwx#usage) describes each one and the setting that turns it off.
+  Four matter most when you edit this template:
   - `cross-site-xrefs.lua` turns `@mcs:def-function`, a label on another lab notes site, into a link to the page of that site that holds it, labeled "Definition 1 in Functions (Math for Computer Science)";
     it fetches that site's `anchor-index.json` at render time and caches it in `.quarto/cross-site-xrefs/`.
     When the named site lacks the id and exactly one site in its `fallback-sites` list holds it, it links there and warns with the prefix to write instead;
@@ -55,6 +57,8 @@ Authoritative style guides:
   - `cross-page-refs.lua` turns `@def-foo` into a link to the page of this site that defines it, which Quarto's own cross-references cannot do across website pages;
     a site that includes subfiles from another lab site's submodule lists those submodules under `cross-page-refs: fallbacks:`
   - `a11y.lua` (with `a11y.css` and `a11y.js`) fixes [the accessibility problems of the rendered HTML that csci201#203 lists](https://github.com/Morrison-Lab/csci201/issues/203)
+  - `handout-numbers.lua` numbers theorems, definitions, algorithms, and the like through a whole PDF handout, as the web page does,
+    so `_quarto.yml` needs no numbering lines of its own
 
   The PDF format lists `label-first.lua` by path, at `post-render`.
   It moves the `\label` of each remark or solution to just after its title, so a callout box split across pages cannot drop it
@@ -116,7 +120,8 @@ Mirrors [`.github/copilot-instructions.md`](.github/copilot-instructions.md). Ke
   `typos` does not stand in for it: before pushing a README change, run `Rscript -e 'spelling::spell_check_files(c("README.md", "README.Rmd"), ignore = readLines("inst/WORDLIST"))'` (it flagged a possessive that `typos` passed, 2026-11-20).
 - **PDF characters**: the PDF build stops at a character that its fonts lack, instead of leaving a blank.
   Quarto then names a `.log` file next to the page, whose "Missing character" line gives the character.
-  Use math for a Greek letter or other symbol, or map the character in the `newunicodechar` block in `_quarto.yml`.
+  qwx's `handout-symbols.lua` already maps the common ones, such as ✅, ≤, and the lines of a folder tree.
+  For any other, use math, or map the character in the `newunicodechar` lines in `_quarto.yml`.
 - **Link check**: tuned in `lychee.toml`; prefer fixing broken links over adding exceptions.
 - **Other CI checks**: `check-quarto-website.yml` runs gha's standard suite, which also verifies bibliography DOIs and flags non-standard characters.
   Fix the flagged source rather than relaxing the check.
