@@ -1,3 +1,8 @@
+[files]
+# Vendored extensions are checked in their own repositories, and a sync pull
+# request must not need an edit to them here (LaTeX's `multline` read as a typo).
+extend-exclude = ["_extensions/"]
+
 [default.extend-words]
 # Quarto theorem crossref prefix (#thm-, @thm-), as in Morrison-Lab/lds's _typos.toml.
 thm = "thm"
