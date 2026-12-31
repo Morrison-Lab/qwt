@@ -26,6 +26,9 @@ name: "Copilot Setup Steps"
 on:
   workflow_dispatch:
   push:
+    # Without `branches:`, every tag push would start a run:
+    # GitHub does not apply `paths:` to tags.
+    branches: [main]
     paths:
       - .github/workflows/copilot-setup-steps.yml
   pull_request:
