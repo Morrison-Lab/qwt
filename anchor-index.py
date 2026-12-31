@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # check-one-function-per-file: allow-multiple
-# Sites vendor this post-render step as one file through sync-site-scaffolding.yml,
-# and Quarto runs it by path, so it cannot be split into a package of modules.
+# Kept in one file, so that a site that vendors it syncs one path, not many.
 """Write anchor-index.json: which page of the rendered site holds each id.
 
 anchor-landing.html reads it when a reader arrives at a page whose `#id` the page
@@ -37,7 +36,8 @@ with its number and title as this site rendered them.  An id that several pages
 hold, such as a definition a later page repeats, gets the page that comes first
 in the sidebar.  An old id that a div still answers to, which qwx's
 cross-page-refs.lua marks with `<span id="old" data-alias-of="new">`, gets
-the entry of the div it names, so `@mcs:old` keeps resolving after a rename.
+the entry of the div it names on its own page, so `@mcs:old` keeps resolving
+after a rename.
 
 Shared site scaffolding: the canonical copy is in Morrison-Lab/qwt.  The sites
 built on it vendor it, with anchor-landing.html, through their
@@ -107,7 +107,7 @@ class Ids(HTMLParser):
         self.aliases = {}  # old id -> the id of the div it names
         self.sidebar = []  # hrefs of the sidebar's links, in order
         self.title = None  # the text of <h1 class="title">
-        self.doc_title = ""  # the text of <title>
+        self.doc_title = None  # the text of the page's own <title>
         self._pending = {}  # "theorem", "float" or "sec" -> the id awaiting its label
         self._capture = None  # [tag, depth, id, text parts]
         self._reading = None  # "title" or "doc_title"
@@ -128,8 +128,10 @@ class Ids(HTMLParser):
             self.deck = True
         if tag == "a" and "sidebar-link" in classes and a.get("href"):
             self.sidebar.append(a["href"])
-        if tag == "title":
+        # An inline SVG can hold a <title> too; the page's own comes first.
+        if tag == "title" and self.doc_title is None:
             self._reading = "doc_title"
+            self.doc_title = ""
         elif tag == "h1" and "title" in classes and self.title is None:
             self._reading = "title"
             self.title = ""
@@ -261,21 +263,29 @@ def build(site):
     ids = {i: next(iter(p)) for i, p in sorted(holders.items()) if len(p) == 1}
 
     rank = {page: i for i, page in enumerate(reading_order(parsers))}
+    # Page -> {old id: the div it names there}, for divs a reference can cite.
+    aliases = {
+        page: {
+            old: new
+            for old, new in p.aliases.items()
+            if new in p.ids and xref_kind(new)
+        }
+        for page, p in parsers.items()
+    }
     xrefs = {}
     for name, pages in sorted(holders.items()):
-        if xref_kind(name):
-            page = min(pages, key=lambda p: (rank.get(p, len(rank)), p))
-            xrefs[name] = xref_entry(name, page, parsers[page])
-    # An alias cites its div: the same page, number and title.
-    for rel, parser in sorted(parsers.items()):
-        for alias, target in sorted(parser.aliases.items()):
-            if target in xrefs and xrefs[target]["page"] == rel:
-                xrefs[alias] = dict(xrefs[target])
+        # An alias cites the div it names on its own page, so a page that says
+        # what the id names comes before one that only holds the id.
+        aliasing = {p for p in pages if name in aliases[p]}
+        page = min(aliasing or pages, key=lambda p: (rank.get(p, len(rank)), p))
+        target = aliases[page].get(name, name)
+        if xref_kind(target):
+            xrefs[name] = xref_entry(target, page, parsers[page])
 
     titles = {}
     suffixes = {}
     for rel, p in sorted(parsers.items()):
-        head, sep, tail = squash(p.doc_title).rpartition(TITLE_SEP)
+        head, sep, tail = squash(p.doc_title or "").rpartition(TITLE_SEP)
         if sep:
             suffixes[tail] = suffixes.get(tail, 0) + 1
         titles[rel] = squash(p.title) if p.title else (head if sep else tail)
