@@ -9,7 +9,7 @@ rules:
       policies:
         # The lab's own workflows in `Morrison-Lab/gha` are pinned to the
         # floating `v3` tag on purpose, so a fix there reaches every site.
-        # `ref-pin` still flags a branch pin such as `@main`.
+        # `ref-pin` accepts any tag, and a branch such as `@main` too.
         "Morrison-Lab/gha/*": ref-pin
         # Every other action is pinned to a commit, since a tag can be moved
         # to other code with no change here (qwt#132). Keep the version in a
