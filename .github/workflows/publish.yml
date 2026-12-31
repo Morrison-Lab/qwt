@@ -35,4 +35,6 @@ jobs:
       formats: ''
       timezone: America/Los_Angeles
       freeze-cache: true
+      # Save the rendered site for the incremental previews in preview.yml.
+      incremental-cache: true
       checkout-submodules: true

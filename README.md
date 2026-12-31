@@ -181,7 +181,7 @@ development experience:
 
 Automatically builds and deploys your website to GitHub Pages when you
 push to the main branch. It also saves the Quarto freezer (`_freeze`)
-cache for reuse by preview builds.
+and the rendered site for reuse by preview builds.
 
 **Triggers:** Push to main branch, manual dispatch
 
@@ -201,15 +201,20 @@ Creates a preview deployment for pull requests with:
 - Visual indicators for modified chapters
 - Banner showing what changed in the PR
 - Reuse of the Quarto freezer cache with updates saved per PR commit
+- A render of only the pages that the pull request can affect;
+  the others come from the last publish
 
 **Triggers:** PR opened, reopened, synchronized, closed, labeled, or
 unlabeled
 
-A preview renders every format `_quarto.yml` declares (HTML, slides,
-PDF handouts and Word), so no label is needed for those.
+A preview renders the HTML pages and the slides.
+A change that can affect every page, such as one to `_quarto.yml` or a filter,
+renders the whole site.
 
 **Labels:**
 
+- Add `preview:pdf` or `preview:docx` to render the PDF handouts or the
+  Word files too
 - Add `no-preview-highlights` to disable change highlighting if it's
   glitchy
 - Add `clear freezer` to render without restoring the `_freeze` cache (a
