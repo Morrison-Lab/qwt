@@ -216,26 +216,6 @@ body.quarto-dark code:not(pre > code) {
   color: #e6e6e6;
 }
 
-.equation-anchor-target {
-  --equation-anchor-offset: 1.2rem;
-  position: relative;
-  display: block;
-}
-
-.equation-anchor {
-  position: absolute;
-  right: calc(-1 * var(--equation-anchor-offset));
-  top: 50%;
-  transform: translateY(-50%);
-  text-decoration: none;
-  opacity: 0.7;
-  font-size: 0.9em;
-}
-
-.equation-anchor:hover {
-  opacity: 1;
-}
-
 /* In a narrow panel column the number box beside a slider shrank to 56px,
 which cut a value like -0.05 short. Keep it wide enough to read. The floor
 takes width from the slider, so it applies only on screens wide enough to
