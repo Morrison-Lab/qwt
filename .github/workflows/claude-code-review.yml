@@ -70,7 +70,7 @@ jobs:
            - Bullet-list rule: 3+ items use bullets with a blank line above.
            - Code folds by default (site-wide `code-fold: true`); chunks
              keep the default where the output (not the code) is the point,
-             and tutorial code sets `#| code-fold: false`.
+             and tutorial code sets `#| code-fold: show`.
 
         2. **R code**
            - Conforms to `.lintr.R` settings (snake_case, line length, etc.).

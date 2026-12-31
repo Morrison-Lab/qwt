@@ -11,7 +11,7 @@ description: "Use when editing Quarto pages, chapters, slides, handouts, or narr
 - Prefer Quarto div wrappers for new figures and tables.
 - HTML output folds code by default (`code-fold: true` in
   `_quarto-website.yml`, as in rme). Keep the default when the *output* (plot,
-  table) is the point and the code is incidental; set `#| code-fold: false` on
+  table) is the point and the code is incidental; set `#| code-fold: show` on
   tutorial code, short examples, code that is the main focus, and chunks where
   the console output is the main content.
 - Prefer chunk options as YAML-style `#|` directives, not inline

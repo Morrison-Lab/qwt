@@ -33,5 +33,5 @@ Style rules (from CLAUDE.md):
 
 - Blank line before every bullet list
 - Chunk options via `#|` directives, not inline `r, opt = val`
-- Code folds by default; set `#| code-fold: false` when the code --- not just
+- Code folds by default; set `#| code-fold: show` when the code --- not only
   the output --- is the point (tutorial code, short examples)
