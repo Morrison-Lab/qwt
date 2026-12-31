@@ -69,9 +69,12 @@ class AliasTest(unittest.TestCase):
 
     def test_alias_of_any_name_takes_the_entry_of_its_target(self):
         marker = '<span id="old-name" data-alias-of="def-new"></span>'
-        index = index_of({"b.html": definition(3, marker)})
         entry = {"page": "b.html", "number": "3", "title": "New name"}
-        self.assertEqual(index["xrefs"]["old-name"], entry)
+        for earlier in ("", definition(1)):
+            with self.subTest(earlier=earlier):
+                pages = {"a.html": earlier, "b.html": definition(3, marker)}
+                index = index_of(pages)
+                self.assertEqual(index["xrefs"]["old-name"], entry)
 
     def test_alias_of_an_absent_div_does_not_hide_a_real_div(self):
         index = index_of({"a.html": definition(3), "b.html": ABSENT})
