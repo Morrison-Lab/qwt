@@ -24,7 +24,7 @@ Authoritative style guides:
 - `_quarto.yml`, `_quarto-website.yml` --- Quarto project + website config
 - `_extensions/` --- vendored Quarto extensions (including `code-language-labels`, which labels each code block with its language in HTML and revealjs output; vendored from [`d-morrison/code-language-labels`](https://github.com/d-morrison/code-language-labels))
 - `tools/install-extensions.py`, `tools/install_extensions/` --- `pre-render` step that fetches `coatless-quarto/custom-callout` at a pinned commit into `_extensions/`;
-  that extension is under the AGPL 3.0, so it is not vendored (a committed copy would have to ship the license text), and the formats list its filters by path.
+  the pinned commit has no license file (the AGPL 3.0 came later), so the extension is not vendored, and the formats list its filters by path.
   The sites made from qwt receive these files through their `sync-site-scaffolding.yml`, so this is the one copy to edit
 - `tools/racket-engine.R`, `tools/racket-pieces.R`, `tools/racket-eval.rkt`, `chapters/_subfiles/_racket-setup.qmd` --- [the knitr engine that runs `{racket}` chunks](https://github.com/Morrison-Lab/mcs/issues/131).
   qwt ships it but no page here uses it.
