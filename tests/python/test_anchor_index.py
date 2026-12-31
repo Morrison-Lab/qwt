@@ -16,6 +16,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "anchor-index.py"
 ALIAS = '<span id="def-old" data-alias-of="def-new"></span>'
+ABSENT = '<span id="def-new" data-alias-of="def-gone"></span>'
 
 
 def load_script():
@@ -65,6 +66,17 @@ class AliasTest(unittest.TestCase):
         index = index_of({"a.html": stub, "b.html": definition(3, ALIAS)})
         entry = {"page": "b.html", "number": "3", "title": "New name"}
         self.assertEqual(index["xrefs"]["def-old"], entry)
+
+    def test_alias_of_any_name_takes_the_entry_of_its_target(self):
+        marker = '<span id="old-name" data-alias-of="def-new"></span>'
+        index = index_of({"b.html": definition(3, marker)})
+        entry = {"page": "b.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["old-name"], entry)
+
+    def test_alias_of_an_absent_div_does_not_hide_a_real_div(self):
+        index = index_of({"a.html": definition(3), "b.html": ABSENT})
+        entry = {"page": "a.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-new"], entry)
 
 
 class TitleTest(unittest.TestCase):

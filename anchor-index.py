@@ -263,16 +263,23 @@ def build(site):
     ids = {i: next(iter(p)) for i, p in sorted(holders.items()) if len(p) == 1}
 
     rank = {page: i for i, page in enumerate(reading_order(parsers))}
+    # Page -> {old id: the div it names there}, for divs a reference can cite.
+    aliases = {
+        page: {
+            old: new
+            for old, new in p.aliases.items()
+            if new in p.ids and xref_kind(new)
+        }
+        for page, p in parsers.items()
+    }
     xrefs = {}
     for name, pages in sorted(holders.items()):
-        if xref_kind(name):
-            # An alias cites the div it names on its own page, so a page that
-            # says what the id names comes before one that only holds the id.
-            aliasing = {p for p in pages if name in parsers[p].aliases}
-            page = min(
-                aliasing or pages, key=lambda p: (rank.get(p, len(rank)), p)
-            )
-            target = parsers[page].aliases.get(name, name)
+        # An alias cites the div it names on its own page, so a page that says
+        # what the id names comes before one that only holds the id.
+        aliasing = {p for p in pages if name in aliases[p]}
+        page = min(aliasing or pages, key=lambda p: (rank.get(p, len(rank)), p))
+        target = aliases[page].get(name, name)
+        if xref_kind(target):
             xrefs[name] = xref_entry(target, page, parsers[page])
 
     titles = {}
