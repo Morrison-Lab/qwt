@@ -17,3 +17,4 @@ _freeze/
 ^CLAUDE\.md$
 ^\.claude$
 ^tests/python$
+^tests/racket$
