@@ -1,5 +1,5 @@
 # check-one-function-per-file: allow-multiple
-"""Tests for the alias rule of anchor-index.py.
+"""Tests for the alias rule and the page titles of anchor-index.py.
 
 Run them from the repository root:
 
@@ -51,13 +51,21 @@ class AliasTest(unittest.TestCase):
         self.assertEqual(index["xrefs"]["def-new"], entry)
         self.assertEqual(index["xrefs"]["def-old"], entry)
 
-    def test_alias_keeps_its_own_page_when_the_target_is_listed_elsewhere(self):
-        # Two pages hold def-new, and the index lists the first. The number there
-        # may differ, so the alias on the second page gets no number or title.
+    def test_alias_cites_its_own_page_when_the_target_is_listed_elsewhere(self):
+        # Two pages hold def-new, and the index lists the first. The alias is on
+        # the second, so it takes the number that def-new has there.
         index = index_of({"a.html": definition(1), "b.html": definition(3, ALIAS)})
         self.assertEqual(index["xrefs"]["def-new"]["page"], "a.html")
-        self.assertEqual(index["xrefs"]["def-old"], {"page": "b.html"})
+        entry = {"page": "b.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-old"], entry)
         self.assertEqual(index["ids"]["def-old"], "b.html")
+
+
+class TitleTest(unittest.TestCase):
+    def test_a_title_inside_an_svg_is_not_the_page_title(self):
+        svg = "<svg><title>a node</title></svg>"
+        index = index_of({"a.html": svg})
+        self.assertEqual(index["pages"], {"a.html": "a.html"})
 
 
 if __name__ == "__main__":
