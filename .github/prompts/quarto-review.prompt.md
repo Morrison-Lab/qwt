@@ -19,7 +19,7 @@ Review checklist:
    (`@fig-`, `@tbl-`, `@sec-`) resolve to defined labels.
 2. Lists of three or more items use bullets with a blank line above them.
 3. Chunks keep the site-wide `code-fold: true` default where the *output* is
-   the point, and tutorial code sets `#| code-fold: false`; chunk options use
+   the point, and tutorial code sets `#| code-fold: show`; chunk options use
    `#|` directives, not inline `r, opt = val`.
 4. Narrative text does not hard-code computed values --- they are computed in a
    chunk and referenced with inline R.
