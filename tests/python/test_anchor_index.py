@@ -1,5 +1,5 @@
 # check-one-function-per-file: allow-multiple
-"""Tests for the alias rule of anchor-index.py.
+"""Tests for the alias rule and the page titles of anchor-index.py.
 
 Run them from the repository root:
 
@@ -16,6 +16,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "anchor-index.py"
 ALIAS = '<span id="def-old" data-alias-of="def-new"></span>'
+ABSENT = '<span id="def-new" data-alias-of="def-gone"></span>'
 
 
 def load_script():
@@ -51,13 +52,41 @@ class AliasTest(unittest.TestCase):
         self.assertEqual(index["xrefs"]["def-new"], entry)
         self.assertEqual(index["xrefs"]["def-old"], entry)
 
-    def test_alias_keeps_its_own_page_when_the_target_is_listed_elsewhere(self):
-        # Two pages hold def-new, and the index lists the first. The number there
-        # may differ, so the alias on the second page gets no number or title.
+    def test_alias_cites_its_own_page_when_the_target_is_listed_elsewhere(self):
+        # Two pages hold def-new, and the index lists the first. The alias is on
+        # the second, so it takes the number that def-new has there.
         index = index_of({"a.html": definition(1), "b.html": definition(3, ALIAS)})
         self.assertEqual(index["xrefs"]["def-new"]["page"], "a.html")
-        self.assertEqual(index["xrefs"]["def-old"], {"page": "b.html"})
+        entry = {"page": "b.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-old"], entry)
         self.assertEqual(index["ids"]["def-old"], "b.html")
+
+    def test_alias_beats_an_empty_span_with_the_old_id_on_an_earlier_page(self):
+        stub = '<span id="def-old"></span>'
+        index = index_of({"a.html": stub, "b.html": definition(3, ALIAS)})
+        entry = {"page": "b.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-old"], entry)
+
+    def test_alias_of_any_name_takes_the_entry_of_its_target(self):
+        marker = '<span id="old-name" data-alias-of="def-new"></span>'
+        entry = {"page": "b.html", "number": "3", "title": "New name"}
+        for earlier in ("", definition(1)):
+            with self.subTest(earlier=earlier):
+                pages = {"a.html": earlier, "b.html": definition(3, marker)}
+                index = index_of(pages)
+                self.assertEqual(index["xrefs"]["old-name"], entry)
+
+    def test_alias_of_an_absent_div_does_not_hide_a_real_div(self):
+        index = index_of({"a.html": definition(3), "b.html": ABSENT})
+        entry = {"page": "a.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-new"], entry)
+
+
+class TitleTest(unittest.TestCase):
+    def test_a_title_inside_an_svg_is_not_the_page_title(self):
+        svg = "<svg><title>a node</title></svg>"
+        index = index_of({"a.html": svg})
+        self.assertEqual(index["pages"], {"a.html": "a.html"})
 
 
 if __name__ == "__main__":

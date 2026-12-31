@@ -76,8 +76,8 @@ jobs:
       # Compare against the published render: banner on the home page naming the
       # changed pages, highlighted changed text, and Word files with tracked
       # changes. Highlighting is off while the PR carries the
-      # `no-preview-highlights` label. The per-page banners are added by the
-      # `page-banners` job below.
+      # `no-preview-highlights` label. `post-render-command` below adds
+      # the per-page banners.
       changed-chapters-banner: true
       highlight-changes: ${{ !contains(github.event.pull_request.labels.*.name, 'no-preview-highlights') }}
       docx-tracked-changes: true
@@ -85,43 +85,9 @@ jobs:
       # (gha's default `chapters/*.html` and `chapters/*.docx` would miss index).
       changed-chapters-glob: '**/*.html'
       docx-tracked-changes-glob: '**/*.docx'
-
-  # gha has no per-page banner linking a page's tracked-changes Word file and slide
-  # deck, nor one listing the changed pages on every page (gha#1025), so this keeps
-  # the repo's own script. It edits the staged artifact before the deploy workflow
-  # (which runs only after this whole workflow finishes) publishes it. Same trust
-  # level as the build job: read-only token, PR code.
-  page-banners:
-    needs: build
-    if: github.event.action != 'closed' && needs.build.result == 'success'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          persist-credentials: false
-          submodules: false
-      - name: Download preview artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with:
-          name: pr-preview-site
-          path: preview_artifact/
-      - name: Add banners to preview pages
-        run: python3 .github/scripts/add-page-banners.py
-        env:
-          # Fails if this directory is missing: gha uploads `site/` and `meta/`.
-          HTML_DIR: preview_artifact/site
-          CHANGED_CHAPTERS: ${{ needs.build.outputs.changed-chapters }}
-          DETECTION_STATUS: ${{ needs.build.outputs.detection-status }}
-      # Same name, path and settings as gha's own upload (preview/action.yml), so the
-      # deploy workflow finds the artifact unchanged. gha sets no `include-hidden-files`,
-      # so this artifact has no dotfiles to lose.
-      - name: Replace preview artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: pr-preview-site
-          path: preview_artifact/
-          overwrite: true
-          retention-days: 1
+      # gha has no per-page banner linking a page's tracked-changes Word file and
+      # slide deck, nor one listing the changed pages on every page (gha#1025), so
+      # this keeps the repo's own script. It edits the rendered site before gha
+      # uploads it, and fails the build if it finds no site.
+      post-render-command: >-
+        HTML_DIR="$SITE_DIR" python3 .github/scripts/add-page-banners.py
