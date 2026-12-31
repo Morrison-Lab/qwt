@@ -33,10 +33,14 @@
   (namespace-require 'racket))
 
 ;; Read every top-level form of `file`, then call `handle` on each in turn.
+;; A chunk that shows a whole file may start with the line `#lang racket`,
+;; which `read-syntax` rejects, so skip that line; the forms after it keep
+;; their positions in the file.
 (define (for-each-form file handle)
   (call-with-input-file file
     (lambda (in)
       (port-count-lines! in)
+      (regexp-try-match #rx"^[ \t\r\n]*#lang racket[ \t]*(\r?\n|$)" in)
       (let loop ()
         (define form (read-syntax file in))
         (unless (eof-object? form)
