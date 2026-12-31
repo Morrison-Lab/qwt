@@ -266,8 +266,12 @@ def build(site):
     xrefs = {}
     for name, pages in sorted(holders.items()):
         if xref_kind(name):
-            page = min(pages, key=lambda p: (rank.get(p, len(rank)), p))
-            # An alias cites the div it names on its own page.
+            # An alias cites the div it names on its own page, so a page that
+            # says what the id names comes before one that only holds the id.
+            aliasing = {p for p in pages if name in parsers[p].aliases}
+            page = min(
+                aliasing or pages, key=lambda p: (rank.get(p, len(rank)), p)
+            )
             target = parsers[page].aliases.get(name, name)
             xrefs[name] = xref_entry(target, page, parsers[page])
 

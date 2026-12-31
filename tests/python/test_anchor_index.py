@@ -60,6 +60,12 @@ class AliasTest(unittest.TestCase):
         self.assertEqual(index["xrefs"]["def-old"], entry)
         self.assertEqual(index["ids"]["def-old"], "b.html")
 
+    def test_alias_beats_an_empty_span_with_the_old_id_on_an_earlier_page(self):
+        stub = '<span id="def-old"></span>'
+        index = index_of({"a.html": stub, "b.html": definition(3, ALIAS)})
+        entry = {"page": "b.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-old"], entry)
+
 
 class TitleTest(unittest.TestCase):
     def test_a_title_inside_an_svg_is_not_the_page_title(self):
