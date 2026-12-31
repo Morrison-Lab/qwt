@@ -1,0 +1,36 @@
+# Runs the tests of the knitr Racket engine's evaluator (tools/racket-eval.rkt),
+# which mcs, ifp and dsc vendor from here (qwt#316).
+# "Use this template" copies this workflow into every new repository, where the
+# engine is a copy: the condition below keeps the tests in their home.
+name: Racket engine tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - 'tools/racket-*'
+      - 'tests/racket/**'
+      - '.github/workflows/racket-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Racket engine tests
+    if: github.repository == 'Morrison-Lab/qwt'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Racket
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends racket
+      - name: Run the tests
+        run: python3 -m unittest discover -s tests/racket -v
