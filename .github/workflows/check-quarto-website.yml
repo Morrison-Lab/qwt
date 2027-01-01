@@ -37,6 +37,9 @@ jobs:
       contents: read
     uses: Morrison-Lab/gha/.github/workflows/check-quarto-website.yml@v3
     with:
+      # Without this, zizmor skips dependabot.yml, because the repository has a
+      # submodule whose files the job does not check out.
+      workflows-dependabot-with-submodules: true
       junk-patterns: '.DS_Store, ._*, .Rproj.user, .Rhistory, .RData, .httr-oauth, .quarto, Thumbs.db, desktop.ini, *-tmp.yml'
       # Every text file git tracks, .claude/ included, whatever its extension.
       non-standard-chars-extensions: '*'
