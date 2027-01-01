@@ -105,6 +105,10 @@ Mirrors [`.github/copilot-instructions.md`](.github/copilot-instructions.md). Ke
   Add each new page to both the navbar and the sidebar, in the same order.
   `check-nav-sync.yml` fails a pull request where the two differ, apart from section numbers.
   Keep Home as the first sidebar entry and keep `page-navigation.html` included, which fixes the navbar highlighting that entry would otherwise break (see the README's "Page navigation" section).
+- **Output files**: list `html`, `revealjs`, `pdf`, and `docx` in each page's front matter,
+  and give the last three an `output-file`, as in `chapters/chapter1.qmd`.
+  Without a name of its own, the slide deck is written over the page's HTML.
+  `check-format-output-files.yml` fails a pull request that leaves one out.
 - **Quarto chunks**: prefer chunk options as YAML-style `#|` directives, not as inline `r, opt = val` arguments.
 
 ## Working in this repo

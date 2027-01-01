@@ -14,6 +14,7 @@ on:  # zizmor: ignore[dangerous-triggers] -- the job checks out nothing and runs
   workflow_run:
     workflows:
       - Check caller permissions
+      - Check format output files
       - Check merge commits for dropped content
       - Check new markdown lines for missing semantic breaks
       - Check Quarto links
