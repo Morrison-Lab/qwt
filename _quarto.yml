@@ -50,6 +50,10 @@ filters:
   # Prints a bracketed citation as its number alone (see `csl:` above);
   # Quarto runs it before citeproc.
   - latex-macros/citations/numeric-citations.lua
+  # Last, once every slide break is resolved: drops the breaks that would make
+  # a blank slide.
+  - path: _extensions/Morrison-Lab/qwx/drop-blank-slides.lua
+    at: post-quarto
 
 # Stop the PDF build at any character that the PDF fonts lack and that no
 # mapping covers, instead of leaving a blank with only a warning in LaTeX's
