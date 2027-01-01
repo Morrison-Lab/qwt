@@ -30,9 +30,11 @@ with each page given relative to the site root.  `ids` leaves out
 
 An old page can keep the ids that moved off it as empty spans inside an element
 with the class `moved-anchors`, beside a script that sends an old link on.
-Such a page does not hold those ids: both `ids` and `xrefs` name the page with the
-content.  The old page is named only when no page of this site has the content,
-as after a move to another site, so that the script there still sends links on.
+Such a page does not hold those ids:
+both `ids` and `xrefs` name the page with the content.
+The old page is named only when no page of this site has the content,
+as after a move to another site,
+so that the script there still sends links on.
 
 `xrefs`, `pages` and `title` are for cross-site-xrefs.lua, which turns a
 reference such as `@mcs:def-function` on another site into a link labeled
