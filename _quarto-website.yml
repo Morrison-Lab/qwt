@@ -233,7 +233,8 @@ format:
     df-print: tibble
     prefer-html: true
   revealjs:
-    output-file: "{stem}-slides.html"
+    # Each page names its own deck with `output-file` in its front matter:
+    # Quarto fills in no `{stem}` here (qwt#321).
     theme: [simple, styles-reveal.scss]
     include-in-header: qwt-reveal-toggle.html
     include-after-body:
