@@ -54,6 +54,18 @@ document.querySelectorAll("div.panel-tabset").forEach(function (tabset) {
       });
     });
     if (cells.length !== groups.length) {
+      // On a site where every fold has the same summary, such as "Show code", adjacent chunks
+      // of one language merge into one group. Each output still has its own fold, in document
+      // order, so when the two counts agree, the i-th fold goes just above the i-th output.
+      var allOutputs = [];
+      cells.forEach(function (cell) {
+        allOutputs.push.apply(allOutputs, Array.prototype.slice.call(cell.children));
+      });
+      if (allOutputs.length === folds.length) {
+        folds.forEach(function (fold, i) {
+          allOutputs[i].parentNode.insertBefore(fold, allOutputs[i]);
+        });
+      }
       return;
     }
     groups.forEach(function (group, i) {
