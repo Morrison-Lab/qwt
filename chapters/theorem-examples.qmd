@@ -1,5 +1,13 @@
 ---
 title: "Theorem Examples"
+format:
+  html: default
+  revealjs:
+    output-file: theorem-examples-slides.html
+  pdf:
+    output-file: theorem-examples-handout.pdf
+  docx:
+    output-file: theorem-examples.docx
 ---
 
 This chapter demonstrates all the theorem-like environments available through the `callouty-theorem` and `custom-callout` extensions.
