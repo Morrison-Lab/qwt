@@ -106,8 +106,9 @@ class Ids(HTMLParser):
     `tag` of an equation; the page's title; and the sidebar's links, in order.
     """
 
-    def __init__(self):
+    def __init__(self, split_moved=True):
         super().__init__(convert_charrefs=True)
+        self._split_moved = split_moved  # False reads moved ids as content
         self.ids = set()
         self.moved = set()  # ids that the page keeps only to send old links on
         self.deck = False
@@ -128,7 +129,11 @@ class Ids(HTMLParser):
         name = a.get("id")
         if self._moved_in and tag == self._moved_in[0]:
             self._moved_in[1] += 1
-        elif not self._moved_in and "moved-anchors" in classes:
+        elif (
+            self._split_moved
+            and not self._moved_in
+            and "moved-anchors" in classes
+        ):
             self._moved_in = [tag, 0]
         if self._moved_in:
             if name:
@@ -183,6 +188,10 @@ class Ids(HTMLParser):
         if name:
             (self.moved if self._moved_in else self.ids).add(name)
 
+    def moved_is_unclosed(self):
+        """Whether the page ended inside a moved-anchors element."""
+        return self._moved_in is not None
+
     def _start(self, group, tag):
         name = self._pending.pop(group, None)
         if name:
@@ -216,6 +225,19 @@ class Ids(HTMLParser):
             self.title += data
 
 
+def read_page(text):
+    """The parser of one page's HTML."""
+    for split_moved in (True, False):
+        parser = Ids(split_moved)
+        parser.feed(text)
+        parser.close()
+        # An element that never closes would hide the rest of the page's ids,
+        # so read such a page again with the element treated as content.
+        if not parser.moved_is_unclosed():
+            break
+    return parser
+
+
 def site_pages(site):
     """The website pages in `site`, as (path relative to the site root, its parser)."""
     for path in sorted(site.rglob("*.html")):
@@ -223,9 +245,7 @@ def site_pages(site):
         # site_libs holds Quarto's assets; a notebook preview repeats its page's ids.
         if rel.startswith("site_libs/") or "/site_libs/" in rel or rel.endswith(".ipynb.html"):
             continue
-        parser = Ids()
-        parser.feed(path.read_text(encoding="utf-8", errors="replace"))
-        parser.close()
+        parser = read_page(path.read_text(encoding="utf-8", errors="replace"))
         if not parser.deck:
             yield rel, parser
 
