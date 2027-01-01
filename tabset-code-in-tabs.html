@@ -6,6 +6,7 @@
 // that holds it), match each fold to a tab by language, and move it to the top of that tab.
 // When the folds outnumber the tabs (a data div's preview has two chunks per tab, and a chunk
 // with several outputs has one fold per output), give each chunk's folds back to its output instead.
+// When the summaries cannot tell the chunks apart, match the folds to the outputs one by one.
 // The selectors cover both the website tabsets (Bootstrap) and the slide tabsets (tabby).
 document.querySelectorAll("div.panel-tabset").forEach(function (tabset) {
   var anchor = tabset.closest("div.quarto-float") || tabset;
