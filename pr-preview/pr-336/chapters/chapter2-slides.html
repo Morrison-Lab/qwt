@@ -337,7 +337,7 @@
 <div class="quarto-title-authors">
 </div>
 
-  <p class="date">Last modified: 2027-01-01 02:44:24 (PST)</p>
+  <p class="date">Last modified: 2027-01-01 02:52:18 (PST)</p>
 </section>
 <section class="slide level2">
 
@@ -885,11 +885,22 @@ Table&nbsp;1: Example table caption
           // On a site where every fold has the same summary, such as "Show code", adjacent chunks
           // of one language merge into one group. Each output still has its own fold, in document
           // order, so when the two counts agree, the i-th fold goes just above the i-th output.
+          // Move nothing when that would put a fold in another language's tab: the counts can also
+          // agree by chance, when one chunk hides its code and another has no output.
           var allOutputs = [];
           cells.forEach(function (cell) {
             allOutputs.push.apply(allOutputs, Array.prototype.slice.call(cell.children));
           });
-          if (allOutputs.length === folds.length) {
+          var labels = tabs.map(function (tab) {
+            return tab.textContent.trim().toLowerCase();
+          });
+          var fits = allOutputs.length === folds.length && folds.every(function (fold, i) {
+            var pane = panes.findIndex(function (candidate) {
+              return candidate.contains(allOutputs[i]);
+            });
+            return labels.indexOf(language(fold)) < 0 || labels[pane] === language(fold);
+          });
+          if (fits) {
             folds.forEach(function (fold, i) {
               allOutputs[i].parentNode.insertBefore(fold, allOutputs[i]);
             });
