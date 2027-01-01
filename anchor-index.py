@@ -107,8 +107,9 @@ class Ids(HTMLParser):
     """
 
     def __init__(self, split_moved=True):
+        """Start a page; split_moved=False reads moved ids as content."""
         super().__init__(convert_charrefs=True)
-        self._split_moved = split_moved  # False reads moved ids as content
+        self._split_moved = split_moved
         self.ids = set()
         self.moved = set()  # ids that the page keeps only to send old links on
         self.deck = False
