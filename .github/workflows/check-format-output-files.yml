@@ -18,4 +18,6 @@ jobs:
     uses: Morrison-Lab/gha/.github/workflows/check-format-output-files.yml@v3
     with:
       # Included by the pages, and left out of the render list.
+      # The check itself skips any file or folder whose name starts with an underscore,
+      # such as chapters/_subfiles/, and the submodules.
       paths-ignore: 'appendix-document-metadata.qmd'
