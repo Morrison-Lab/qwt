@@ -82,6 +82,48 @@ class AliasTest(unittest.TestCase):
         self.assertEqual(index["xrefs"]["def-new"], entry)
 
 
+def moved(*names):
+    """What an old page keeps of the ids that moved off it."""
+    spans = " ".join(f'<span id="{name}"></span>' for name in names)
+    inner = f"<div><p>{spans}</p></div>"
+    return f'<div class="moved-anchors" hidden="">{inner}</div>'
+
+
+class MovedAnchorsTest(unittest.TestCase):
+    def test_the_page_with_the_content_holds_a_moved_id(self):
+        # a.html comes first, and keeps the id only to send old links on.
+        old_page = moved("def-new", "other")
+        index = index_of({"a.html": old_page, "b.html": definition(3)})
+        entry = {"page": "b.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-new"], entry)
+        self.assertEqual(index["ids"]["def-new"], "b.html")
+
+    def test_the_old_page_answers_when_no_page_holds_the_content(self):
+        # The content moved to another site.
+        # The old page's script links there.
+        index = index_of({"a.html": moved("def-gone"), "b.html": definition(3)})
+        self.assertEqual(index["xrefs"]["def-gone"], {"page": "a.html"})
+        self.assertEqual(index["ids"]["def-gone"], "a.html")
+
+    def test_ids_after_the_moved_anchors_count_as_content(self):
+        index = index_of({"a.html": moved("def-gone") + definition(3)})
+        entry = {"page": "a.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-new"], entry)
+
+
+    def test_an_unclosed_element_does_not_hide_the_page(self):
+        opened = '<section class="moved-anchors"><span id="def-gone"></span>'
+        index = index_of({"a.html": opened + definition(3)})
+        entry = {"page": "a.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-new"], entry)
+        self.assertEqual(index["ids"]["def-gone"], "a.html")
+
+    def test_content_wins_over_a_moved_id_on_the_same_page(self):
+        index = index_of({"a.html": moved("def-new") + definition(3)})
+        entry = {"page": "a.html", "number": "3", "title": "New name"}
+        self.assertEqual(index["xrefs"]["def-new"], entry)
+
+
 class TitleTest(unittest.TestCase):
     def test_a_title_inside_an_svg_is_not_the_page_title(self):
         svg = "<svg><title>a node</title></svg>"
