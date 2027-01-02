@@ -337,7 +337,7 @@
 <div class="quarto-title-authors">
 </div>
 
-  <p class="date">Last modified: 2027-01-01 18:23:30 (PST)</p>
+  <p class="date">Last modified: 2027-01-02 00:34:52 (PST)</p>
 </section>
 <section>
 <section id="welcome" class="title-slide slide level1 unnumbered center">
@@ -885,7 +885,7 @@
     // and redraws it only on a window resize, so this sends one when the hidden part appears.
     // The event reaches each figure's own copy of plotly.js,
     // which `Plotly.Plots.resize()` would not on a page that loads two versions (one from R, one from Python).
-    // R's figures need nothing here: htmlwidgets resizes them already.
+    // R's figures need no event, since htmlwidgets listens for the same two; the next script corrects the size it uses.
     (function () {
       var refit = function () {
         var shown = Array.prototype.some.call(
@@ -901,6 +901,35 @@
       // Bootstrap sends "shown.bs.tab" on the website; Quarto sends "slideenter" for a slide or a slide's tab.
       document.addEventListener("shown.bs.tab", refit);
       document.addEventListener("slideenter", refit);
+    })();
+
+    // Draw each htmlwidgets figure, such as an R plotly figure, at the size of its box on a scaled slide.
+    // reveal.js scales the whole slide to the screen,
+    // and htmlwidgets measures the box after that scaling (`getBoundingClientRect()`).
+    // The figure is then scaled a second time and runs past the right edge of its slide,
+    // so this divides the scale out of the size that htmlwidgets passes on.
+    (function () {
+      var widgets = (window.HTMLWidgets && window.HTMLWidgets.widgets) || [];
+      // `length` is a size before scaling, and `scaled` is the same size on the screen.
+      var unscale = function (size, length, scaled) {
+        return length > 0 && scaled > 0 ? (size * length) / scaled : size;
+      };
+      widgets.forEach(function (widget) {
+        var resize = widget.resize;
+        if (!resize) {
+          return;
+        }
+        widget.resize = function (el, width, height, instance) {
+          var box = el.getBoundingClientRect();
+          return resize.call(
+            this,
+            el,
+            unscale(width, el.offsetWidth, box.width),
+            unscale(height, el.offsetHeight, box.height),
+            instance
+          );
+        };
+      });
     })();
     </script>
     <script>
