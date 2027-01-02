@@ -65,14 +65,19 @@ format:
     # Tag the handouts, so a screen reader finds their headings, lists,
     # tables, and figures with alt text (qwt#260). Quarto's PDF template reads
     # this variable, which its `pdf-standard:` option also sets. That option is
-    # not used because it stamps each file as conforming to PDF/UA, and R's
-    # default PDF device breaks conformance: it does not embed its fonts.
+    # not used because it stamps each file as conforming to PDF/UA, whether or
+    # not the page does, and warns wherever veraPDF is not installed.
     # `quarto render --to pdf -M pdf-standard:ua-2` checks one page, once
     # `quarto install verapdf` has run.
     variables:
       pdfstandard:
         version: "2.0"
         tagging: true
+    # Draw R figures with a device that embeds its fonts, as PDF/UA requires;
+    # R's default PDF device does not (qwt#260). On a Mac it needs XQuartz.
+    knitr:
+      opts_chunk:
+        dev: cairo_pdf
     # Number the sections as the web pages do. Without numbers, LaTeX prints
     # an @sec- reference as "Section" with nothing after it.
     number-sections: true
