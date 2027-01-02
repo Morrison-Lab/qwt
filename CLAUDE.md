@@ -76,7 +76,8 @@ Authoritative style guides:
   the script beside it builds each URL from the page's "Edit this page" link, so a site needs `repo-actions: [edit]`.
   An id two subfiles define, or a subfile in a submodule, gets no link, and `div-edit-links: false` turns a page's links off
 - `tabset-code-in-tabs.html` --- HTML and revealjs include (`include-after-body`) that moves each folded code cell into the language tab it belongs to, since Quarto hoists a cross-referenced figure's code fold out of its tabset (the same file as in `Morrison-Lab/mds`).
-  It also redraws a plotly figure made in Python at the width of its tab or slide when that opens
+  It also redraws a plotly figure made in Python at the width of its tab or slide when that opens,
+  and keeps an htmlwidgets figure, such as an R plotly figure, inside a slide that reveal.js has scaled
 - `fit-slide-math.html` --- revealjs include (`include-after-body`) that shrinks a displayed formula wider than its slide,
   because [a slide cuts off whatever runs past its right edge](https://github.com/Morrison-Lab/qwt/issues/273). <!-- check-template-identity: allow: a link to the qwt issue that explains this file -->
   It measures a slide's formulas when the slide is shown, since a hidden slide has no width
