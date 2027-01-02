@@ -3,9 +3,9 @@
     {
       "path": "_extensions/Morrison-Lab/qwx/_extension.yml",
       "source_path": "_extensions/qwx/_extension.yml",
-      "commit": "f392a08b1841f9f17c712e52d6c6db3235206573",
-      "sha256": "ebf6b067bc939347e04336e7c364f057919a829c211f20fa1a2eb632b987a96e",
-      "source_url": "https://github.com/Morrison-Lab/qwx/blob/f392a08b1841f9f17c712e52d6c6db3235206573/_extensions/qwx/_extension.yml",
+      "commit": "5bd351fdd3bcc64074b315f52144bc5aa399e33f",
+      "sha256": "e9939b6dffeddbc8b38b2f921f5d6eb88aea71369967c5961e626ce363be0169",
+      "source_url": "https://github.com/Morrison-Lab/qwx/blob/5bd351fdd3bcc64074b315f52144bc5aa399e33f/_extensions/qwx/_extension.yml",
       "source_repo": "Morrison-Lab/qwx",
       "source_ref": "main"
     },
@@ -102,9 +102,9 @@
     {
       "path": "_extensions/Morrison-Lab/qwx/drop-blank-slides.lua",
       "source_path": "_extensions/qwx/drop-blank-slides.lua",
-      "commit": "5ce9be07f050d563fbe2e9297d3fd8d7745756d8",
-      "sha256": "d072753e8e4bcaadac1b42f867938a1a0ad6b032d5214249f6cb7238dc633ffb",
-      "source_url": "https://github.com/Morrison-Lab/qwx/blob/5ce9be07f050d563fbe2e9297d3fd8d7745756d8/_extensions/qwx/drop-blank-slides.lua",
+      "commit": "5bd351fdd3bcc64074b315f52144bc5aa399e33f",
+      "sha256": "7af09b3f9b9cf3e1af7f0e5cd29c31381b0562df49f1ba0d5704997b7baa5e50",
+      "source_url": "https://github.com/Morrison-Lab/qwx/blob/5bd351fdd3bcc64074b315f52144bc5aa399e33f/_extensions/qwx/drop-blank-slides.lua",
       "source_repo": "Morrison-Lab/qwx",
       "source_ref": "main"
     },
